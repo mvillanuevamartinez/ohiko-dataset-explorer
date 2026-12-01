@@ -1,0 +1,13 @@
+﻿zip,snr_db,machine_type,wav_total,normal,abnormal,unlabeled,pct_abnormal,estado
+-6_dB_fan.zip,-6,fan,5550,4075,1475,0,26.58,ZIP inspeccionado
+-6_dB_pump.zip,-6,pump,4205,3749,456,0,10.84,ZIP inspeccionado
+-6_dB_slider.zip,-6,slider,4094,3204,890,0,21.74,ZIP inspeccionado
+-6_dB_valve.zip,-6,valve,4170,3691,479,0,11.49,ZIP inspeccionado
+0_dB_fan.zip,0,fan,5550,4075,1475,0,26.58,ZIP inspeccionado
+0_dB_pump.zip,0,pump,4205,3749,456,0,10.84,ZIP inspeccionado
+0_dB_slider.zip,0,slider,4094,3204,890,0,21.74,ZIP inspeccionado
+0_dB_valve.zip,0,valve,4170,3691,479,0,11.49,ZIP inspeccionado
+6_dB_fan.zip,6,fan,5550,4075,1475,0,26.58,ZIP inspeccionado
+6_dB_pump.zip,6,pump,4205,3749,456,0,10.84,ZIP inspeccionado
+6_dB_slider.zip,6,slider,4094,3204,890,0,21.74,ZIP inspeccionado
+6_dB_valve.zip,6,valve,4170,3691,479,0,11.49,ZIP inspeccionado

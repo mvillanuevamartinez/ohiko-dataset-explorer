@@ -38,7 +38,7 @@ c1.metric('Datasets visibles', len(filtered))
 c2.metric('Con señal acústica', int(filtered['tipo_senal'].eq('Audio').sum()))
 c3.metric('Con vibración', int(filtered['tipo_senal'].str.contains('Vibración').sum()))
 
-tab1, tab2, tab3 = st.tabs(['🗂️ Catálogo', '📊 Muestras y desbalanceo', '📐 Variables y señales'])
+tab1, tab2, tab3, tab4 = st.tabs(['🗂️ Catálogo', '📊 Muestras y desbalanceo', '📐 Variables y señales', '🔬 MIMII · Análisis real'])
 
 with tab1:
     st.subheader('Comparación general')
@@ -91,3 +91,56 @@ with tab3:
 
 st.divider()
 st.caption('Para editar el catálogo, actualiza los CSV de la carpeta data/ en GitHub. Streamlit volverá a publicar los cambios.')
+
+with tab4:
+    st.subheader('MIMII · Análisis de archivos originales')
+    st.caption('Resultados generados localmente a partir de ZIP oficiales, sin subir archivos WAV a GitHub. Este módulo muestra únicamente los ZIP que se hayan procesado.')
+    analysis_path = ROOT / 'data' / 'mimii_by_group.csv'
+    zip_path = ROOT / 'data' / 'mimii_by_zip.csv'
+    if not analysis_path.exists() or not zip_path.exists():
+        st.info('Todavía no se han importado resultados del analizador. Ejecuta scripts/analyze_mimii.py en tu equipo y sube los CSV generados a la carpeta data/ del repositorio.')
+    else:
+        mg = pd.read_csv(analysis_path)
+        mz = pd.read_csv(zip_path)
+        nzip = len(mz)
+        nnormal = int(mg['normal'].sum()) if len(mg) else 0
+        nabnormal = int(mg['abnormal'].sum()) if len(mg) else 0
+        total = nnormal + nabnormal
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric('ZIP procesados', f'{nzip} / 12')
+        k2.metric('Grabaciones etiquetadas', f'{total:,}')
+        k3.metric('Normales', f'{nnormal:,}')
+        k4.metric('Anómalas', f'{nabnormal:,}')
+        if nzip < 12:
+            st.warning(f'Resultados parciales: se han procesado {nzip} de los 12 ZIP del dataset. No representan la distribución global de MIMII.')
+        else:
+            st.success('Se han procesado los 12 ZIP previstos; verificar las advertencias del analizador antes de considerar completo el inventario.')
+        if total:
+            st.metric('Porcentaje anómalo (ZIP analizados)', f'{100 * nabnormal / total:.2f} %')
+            st.caption('Estos recuentos suman versiones WAV con diferentes niveles de SNR. No se deben interpretar como grabaciones independientes.')
+            snr_totals = mg.groupby('snr_db')[['wav_total', 'normal', 'abnormal']].sum()
+            if set([-6, 0, 6]).issubset(set(snr_totals.index)) and snr_totals.nunique().max() == 1:
+                base = snr_totals.loc[0]
+                st.info(f"Cada SNR incluye {int(base['wav_total']):,} WAV: {int(base['normal']):,} normales y {int(base['abnormal']):,} anómalos. Los 54.057 WAV de los tres SNR corresponden a versiones de una colección base de 18.019 grabaciones; no son 54.057 ejemplos independientes.")
+        warnings_path = ROOT / 'data' / 'mimii_warnings.csv'
+        if warnings_path.exists():
+            warnings = pd.read_csv(warnings_path)
+            if warnings.empty:
+                st.success('El analizador no ha registrado incidencias en los ZIP inspeccionados.')
+            else:
+                st.warning(f'Se han registrado {len(warnings)} incidencias. Revisa mimii_warnings.csv.')
+
+        st.subheader('Distribución por máquina, ID y nivel de ruido')
+        snrs = sorted(mg['snr_db'].dropna().unique().tolist())
+        selected_snrs = st.multiselect('Nivel SNR (dB)', snrs, default=snrs, key='mimii_snr')
+        machine_opts = sorted(mg['machine_type'].dropna().unique().tolist())
+        selected_machines = st.multiselect('Máquinas', machine_opts, default=machine_opts, key='mimii_machines')
+        sub = mg[mg['snr_db'].isin(selected_snrs) & mg['machine_type'].isin(selected_machines)].copy()
+        st.dataframe(sub, use_container_width=True, hide_index=True)
+        if len(sub):
+            by_machine = sub.groupby('machine_type')[['normal', 'abnormal']].sum()
+            st.bar_chart(by_machine, x_label='Máquina', y_label='Grabaciones WAV')
+        st.subheader('Archivos ZIP procesados')
+        st.dataframe(mz, use_container_width=True, hide_index=True)
+        st.download_button('Descargar desglose MIMII', mg.to_csv(index=False).encode('utf-8-sig'),
+                           file_name='mimii_by_group.csv', mime='text/csv')
