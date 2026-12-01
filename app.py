@@ -1,0 +1,442 @@
+import pandas as pd
+import altair as alt
+import streamlit as st
+from pathlib import Path
+
+st.set_page_config(page_title="OHIKO | Dataset Explorer", page_icon="🧪", layout="wide")
+ROOT = Path(__file__).parent
+
+@st.cache_data
+def read_data():
+    ds = pd.read_csv(ROOT / 'data' / 'datasets.csv', keep_default_na=False)
+    samples = pd.read_csv(ROOT / 'data' / 'samples.csv', keep_default_na=False)
+    variables = pd.read_csv(ROOT / 'data' / 'variables.csv', keep_default_na=False)
+    return ds, samples, variables
+
+ds, samples, variables = read_data()
+
+st.title("OHIKO · Dataset Explorer")
+st.caption("Inventario y caracterización de datasets industriales candidatos · No incluye los audios ni señales brutas")
+
+with st.sidebar:
+    st.header("Filtros")
+    signal_options = ['Todos'] + sorted(ds['tipo_senal'].unique().tolist())
+    signal = st.selectbox('Tipo de señal', signal_options)
+    search = st.text_input('Buscar dataset o máquina', placeholder='Ej. valve, Paderborn...')
+    st.divider()
+    st.info('Los valores «Pendiente» indican que no se han verificado. Las cifras de máquinas o rodamientos no son equivalentes a filas de una tabla.')
+
+filtered = ds.copy()
+if signal != 'Todos':
+    filtered = filtered[filtered['tipo_senal'] == signal]
+if search:
+    mask = (filtered['dataset'].str.contains(search, case=False, na=False)
+            | filtered['maquinas'].str.contains(search, case=False, na=False))
+    filtered = filtered[mask]
+
+c1, c2, c3 = st.columns(3)
+c1.metric('Datasets visibles', len(filtered))
+c2.metric('Con señal acústica', int(filtered['tipo_senal'].eq('Audio').sum()))
+c3.metric('Con vibración', int(filtered['tipo_senal'].str.contains('Vibración').sum()))
+
+tab1, tab2, tab3, tab4 = st.tabs(['🗂️ Catálogo', '📊 Muestras y desbalanceo', '📐 Variables y señales', '🔬 MIMII · Análisis real'])
+
+with tab1:
+    st.subheader('Comparación general')
+    # Vista resumida para facilitar la comparación; los datos originales
+    # permanecen intactos en data/datasets.csv y en el detalle inferior.
+    # Mostrar los tipos concretos en lugar de la cantidad de máquinas.
+    # Los nombres proceden del inventario y se presentan con separadores
+    # legibles; no se modifican los CSV ni los detalles del dataset.
+    machines_display = {
+        'MIMII': 'Ventiladores  ·  Bombas  ·  Válvulas  ·  Deslizadores',
+        'MIMII-DUE': 'Ventiladores  ·  Bombas  ·  Válvulas  ·  Deslizadores  ·  Engranajes',
+        'MIMII-DG': 'Ventiladores  ·  Rodamientos  ·  Engranajes  ·  Deslizadores  ·  Válvulas',
+        'ToyADMOS': 'ToyCar  ·  ToyConveyor  ·  ToyTrain',
+        'ToyADMOS2': 'Máquinas en miniatura (tipos pendientes de verificar)',
+        'CWRU Bearing': 'Rodamientos',
+        'Paderborn Bearing': 'Rodamientos de bolas 6203',
+    }
+    context_short = {
+        'MIMII': 'Grabaciones con ruido de fábrica',
+        'MIMII-DUE': 'Ensayos con cambios operativos',
+        'MIMII-DG': 'Benchmark de generalización',
+        'ToyADMOS': 'Máquinas en entorno controlado',
+        'ToyADMOS2': 'Máquinas en entorno controlado',
+        'CWRU Bearing': 'Banco de ensayos universitario',
+        'Paderborn Bearing': 'Banco de pruebas universitario',
+    }
+    comparison = filtered.copy()
+    comparison['maquinas_resumen'] = comparison['dataset'].map(machines_display).fillna(comparison['maquinas'].str.replace(';', '  · ', regex=False))
+    comparison['contexto_resumen'] = comparison['dataset'].map(context_short).fillna(comparison['origen_maquinas'])
+    show_cols = ['dataset', 'maquinas_resumen', 'tipo_senal', 'formato',
+                 'contexto_resumen', 'clases', 'condiciones', 'organizacion',
+                 'unidad_analisis', 'desbalanceo']
+    st.caption('Tipos de máquinas de cada dataset. Desliza la tabla horizontalmente si necesitas ver otras columnas; el detalle inferior conserva el contexto completo.')
+    st.dataframe(
+        comparison[show_cols], hide_index=True, use_container_width=True,
+        height=330,
+        column_config={
+            'dataset': st.column_config.TextColumn('Dataset', width='medium'),
+            'maquinas_resumen': st.column_config.TextColumn('Máquinas', width=480, help='Tipos concretos de máquinas documentados para cada dataset.'),
+            'tipo_senal': st.column_config.TextColumn('Señal', width='small'),
+            'formato': st.column_config.TextColumn('Formato', width='small'),
+            'contexto_resumen': st.column_config.TextColumn('Contexto de origen', width='medium'),
+            'clases': st.column_config.TextColumn('Clases', width='medium'),
+            'condiciones': st.column_config.TextColumn('Condiciones', width='medium'),
+            'organizacion': st.column_config.TextColumn('Organización', width='medium'),
+            'unidad_analisis': st.column_config.TextColumn('Unidad', width='small'),
+            'desbalanceo': st.column_config.TextColumn('Desbalanceo', width='medium'),
+        },
+    )
+    st.subheader('Distribución por tipo de señal')
+    if len(filtered):
+        st.bar_chart(filtered['tipo_senal'].value_counts(), x_label='Señal', y_label='Número de datasets')
+    st.subheader('Detalle de un dataset')
+    if not filtered.empty:
+        name = st.selectbox('Selecciona el dataset', filtered['dataset'].tolist())
+        record = filtered.loc[filtered['dataset'] == name].iloc[0]
+        st.markdown(f"**{record['dataset']}** — {record['descripcion']}")
+        a, b = st.columns(2)
+        with a:
+            st.write(f"**Origen / contexto:** {record['origen_maquinas']}")
+            st.write(f"**Máquinas:** {record['maquinas']}")
+            st.write(f"**Señal:** {record['tipo_senal']}")
+            st.write(f"**Formato:** {record['formato']}")
+        with b:
+            st.write(f"**Unidad de análisis:** {record['unidad_analisis']}")
+            st.write('**Nº muestras:** 18.019 WAV por SNR (12 ZIP analizados)' if name == 'MIMII' else f"**Nº muestras:** {record['n_muestras']}")
+            st.write(f"**Nº variables originales:** {record['n_variables_originales']}")
+            st.write('**Desbalanceo:** 14.719 normales / 3.300 anómalas por SNR (18,31 % anómalas)' if name == 'MIMII' else f"**Desbalanceo:** {record['desbalanceo']}")
+        st.write(f"**Condiciones:** {record['condiciones']}")
+        st.write(f"**Estado de revisión:** {record['estado_revision']}")
+        if record['fuente_url'].startswith('https://'):
+            st.link_button('Abrir fuente oficial', record['fuente_url'])
+
+with tab2:
+    st.subheader('Muestras y desbalanceo')
+    st.caption(
+        'MIMII: recuentos reales calculados a partir de los 12 ZIP oficiales. '
+        'Otros datasets: sin análisis completo de archivos; las estadísticas no verificadas quedan pendientes.'
+    )
+
+    names = filtered['dataset'].tolist()
+    if not names:
+        st.info('No hay datasets para los filtros seleccionados.')
+    else:
+        chosen = st.selectbox('Selecciona el dataset', names, key='samples_dataset')
+        if chosen != 'MIMII':
+            st.info(
+                f'**{chosen}: análisis de archivos pendiente.** '
+                'La ficha general recoge únicamente información documental; '
+                'no mostramos recuentos parciales como si fueran estadísticas globales.'
+            )
+            waiting = pd.DataFrame([{
+                'Dataset': chosen, 'Ámbito': 'Dataset completo', 'Unidad': 'Pendiente',
+                'Total': 'Pendiente', 'Normales': 'Pendiente',
+                'Anómalas': 'Pendiente', '% anomalías': 'Pendiente',
+                'Origen': 'Pendiente de análisis de archivos'
+            }])
+            st.dataframe(waiting, hide_index=True, use_container_width=True)
+        else:
+            group_path = ROOT / 'data' / 'mimii_by_group.csv'
+            zip_path = ROOT / 'data' / 'mimii_by_zip.csv'
+            if not group_path.exists() or not zip_path.exists():
+                st.warning('Faltan los resultados de MIMII en data/. Se necesitan mimii_by_group.csv y mimii_by_zip.csv.')
+            else:
+                mg = pd.read_csv(group_path)
+                mz = pd.read_csv(zip_path)
+                expected_snr = {-6, 0, 6}
+                actual_snr = set(pd.to_numeric(mg['snr_db'], errors='coerce').dropna().astype(int).tolist())
+                complete = len(mz) == 12 and expected_snr.issubset(actual_snr)
+                warnings_path = ROOT / 'data' / 'mimii_warnings.csv'
+                warnings = pd.read_csv(warnings_path) if warnings_path.exists() else None
+                if not complete:
+                    st.warning(f'Se han analizado {len(mz)} de los 12 ZIP previstos; los datos pueden ser parciales.')
+                if warnings is None:
+                    st.warning('No está disponible mimii_warnings.csv para comprobar las incidencias del análisis.')
+                elif not warnings.empty:
+                    st.warning(f'El análisis presenta {len(warnings)} incidencias. Revisa mimii_warnings.csv.')
+                else:
+                    st.caption('Inventario de ZIP sin incidencias registradas por el analizador.')
+
+                snrs = sorted(actual_snr)
+                default_snr = 0 if 0 in snrs else snrs[0]
+                selected_snr = st.selectbox(
+                    'Nivel de ruido (SNR)', snrs, index=snrs.index(default_snr),
+                    format_func=lambda x: f'{x} dB', key='samples_snr'
+                )
+                st.caption(
+                    'Cada nivel SNR es una versión de las mismas grabaciones. '
+                    'Se muestran por separado para no triplicar el número de ejemplos.'
+                )
+                mm = mg[pd.to_numeric(mg['snr_db'], errors='coerce') == selected_snr].copy()
+                for field in ['wav_total', 'normal', 'abnormal', 'unlabeled']:
+                    mm[field] = pd.to_numeric(mm[field], errors='coerce').fillna(0).astype(int)
+                normal = int(mm['normal'].sum())
+                abnormal = int(mm['abnormal'].sum())
+                count = int(mm['wav_total'].sum())
+                unlabeled = int(mm['unlabeled'].sum())
+                pct = 100 * abnormal / (normal + abnormal) if normal + abnormal else 0
+
+                k1, k2, k3, k4 = st.columns(4)
+                k1.metric('Grabaciones WAV', f'{count:,}'.replace(',', '.'))
+                k2.metric('Normales', f'{normal:,}'.replace(',', '.'))
+                k3.metric('Anómalas', f'{abnormal:,}'.replace(',', '.'))
+                k4.metric('% anomalías', f'{pct:.2f} %'.replace('.', ','))
+                if unlabeled:
+                    st.warning(f'{unlabeled} WAV no tienen etiqueta identificada.')
+                if complete:
+                    st.success('12/12 ZIP analizados. Los recuentos mostrados corresponden solo al SNR seleccionado.')
+
+                st.markdown('#### Comparación entre máquinas')
+                machine = mm.groupby('machine_type', as_index=False)[['wav_total', 'normal', 'abnormal']].sum()
+                machine['pct_abnormal'] = (100 * machine['abnormal'] / (machine['normal'] + machine['abnormal'])).round(2)
+                machine_names = {'fan': 'Ventilador', 'pump': 'Bomba', 'slider': 'Deslizador', 'valve': 'Válvula'}
+                machine['Máquina'] = machine['machine_type'].map(machine_names).fillna(machine['machine_type'])
+                mode = st.radio('Mostrar', ['Cantidad de grabaciones', 'Distribución porcentual'],
+                                horizontal=True, key='samples_chart_mode')
+                long = machine.melt(id_vars=['Máquina'], value_vars=['normal','abnormal'],
+                                    var_name='Clase', value_name='Grabaciones')
+                long['Clase'] = long['Clase'].map({'normal': 'Normal', 'abnormal': 'Anómala'})
+                chart = alt.Chart(long).mark_bar().encode(
+                    y=alt.Y('Máquina:N', sort=['Ventilador','Bomba','Deslizador','Válvula'], title=None),
+                    color=alt.Color('Clase:N', scale=alt.Scale(
+                        domain=['Normal','Anómala'], range=['#287E72','#D18B45'])),
+                    tooltip=['Máquina:N','Clase:N',alt.Tooltip('Grabaciones:Q',format=',.0f')]
+                )
+                if mode == 'Distribución porcentual':
+                    chart = chart.encode(x=alt.X('sum(Grabaciones):Q', stack='normalize',
+                                                   title='Porcentaje', axis=alt.Axis(format='%')))
+                else:
+                    chart = chart.encode(x=alt.X('sum(Grabaciones):Q', stack='zero',
+                                                   title='Grabaciones WAV'))
+                st.altair_chart(chart.properties(height=270), use_container_width=True)
+
+                st.markdown('#### Tabla por máquina')
+                display_machine = machine[['Máquina','wav_total','normal','abnormal','pct_abnormal']].rename(columns={
+                    'wav_total':'Total', 'normal':'Normales', 'abnormal':'Anómalas',
+                    'pct_abnormal':'% anomalías'
+                })
+                st.dataframe(display_machine, hide_index=True, use_container_width=True,
+                    column_config={
+                        'Máquina': st.column_config.TextColumn(help='Tipo de máquina grabada.'),
+                        'Total': st.column_config.NumberColumn(help='Número de archivos WAV de esta máquina y SNR.'),
+                        'Normales': st.column_config.NumberColumn(help='Grabaciones etiquetadas como normales.'),
+                        'Anómalas': st.column_config.NumberColumn(help='Grabaciones etiquetadas como anómalas.'),
+                        '% anomalías': st.column_config.NumberColumn(format='%.2f %%', help='Anómalas / (normales + anómalas) × 100.')
+                    })
+
+                with st.expander('Ver desglose por identificador (ID)'):
+                    detail = mm[['machine_type', 'machine_id', 'wav_total', 'normal', 'abnormal',
+                                 'pct_abnormal', 'channels', 'sample_rate_hz',
+                                 'samples_per_channel', 'duration_seconds']].rename(columns={
+                        'machine_type': 'Máquina', 'machine_id': 'ID', 'wav_total': 'Total',
+                        'normal': 'Normales', 'abnormal': 'Anómalas', 'pct_abnormal': '% anomalías',
+                        'channels': 'Canales', 'sample_rate_hz': 'Frecuencia (Hz)',
+                        'samples_per_channel': 'Muestras por canal',
+                        'duration_seconds': 'Duración (s)'
+                    })
+                    st.dataframe(detail, hide_index=True, use_container_width=True,
+                        column_config={
+                            'Máquina': st.column_config.TextColumn(help='Tipo de máquina industrial.'),
+                            'ID': st.column_config.TextColumn(help='Identificador del modelo o unidad de máquina.'),
+                            'Total': st.column_config.NumberColumn(help='WAV contabilizados dentro del ID y SNR.'),
+                            'Normales': st.column_config.NumberColumn(help='WAV con etiqueta normal.'),
+                            'Anómalas': st.column_config.NumberColumn(help='WAV con etiqueta anómala.'),
+                            '% anomalías': st.column_config.NumberColumn(format='%.2f %%',help='Porcentaje de anomalías en ese ID.'),
+                            'Canales': st.column_config.NumberColumn(help='Canales de audio del archivo inspeccionado.'),
+                            'Frecuencia (Hz)': st.column_config.NumberColumn(help='Frecuencia de muestreo del archivo inspeccionado.'),
+                            'Muestras por canal': st.column_config.NumberColumn(help='Puntos temporales por canal del archivo inspeccionado.'),
+                            'Duración (s)': st.column_config.NumberColumn(help='Duración del archivo inspeccionado.')
+                        })
+                    st.download_button('Descargar desglose por ID', detail.to_csv(index=False).encode('utf-8-sig'),
+                                       file_name=f'mimii_ids_{selected_snr}dB.csv', mime='text/csv')
+                st.caption('Fuente: análisis local de los ZIP oficiales de MIMII mediante scripts/analyze_mimii.py. '
+                           'La cantidad de grabaciones es distinta del número de muestras temporales de cada WAV.')
+
+    st.divider()
+    st.markdown('### Comparación de los 7 datasets')
+    st.caption(
+        'Mismas métricas, sin mezclar unidades: MIMII se calcula con los ZIP analizados y los demás '
+        'quedan pendientes hasta disponer de un recuento global verificable. Los rodamiento físicos no '
+        'se cuentan como grabaciones o mediciones.'
+    )
+    comparison_rows = []
+    mimii_summary = None
+    summary_path = ROOT / 'data' / 'mimii_by_group.csv'
+    if summary_path.exists():
+        summary_data = pd.read_csv(summary_path)
+        summary_data['snr_db'] = pd.to_numeric(summary_data['snr_db'], errors='coerce')
+        available_snr = sorted(summary_data['snr_db'].dropna().unique().tolist())
+        if available_snr:
+            summary_snr = 0 if 0 in available_snr else available_snr[0]
+            one_snr = summary_data[summary_data['snr_db'] == summary_snr]
+            counted = one_snr[['wav_total', 'normal', 'abnormal', 'unlabeled']].apply(pd.to_numeric, errors='coerce').fillna(0).sum()
+            mimii_summary = {
+                'snr': summary_snr,
+                'total': int(counted['wav_total']),
+                'normal': int(counted['normal']),
+                'abnormal': int(counted['abnormal']),
+                'unlabeled': int(counted['unlabeled'])
+            }
+    for row in ds.itertuples(index=False):
+        if row.dataset == 'MIMII' and mimii_summary is not None:
+            n = mimii_summary['normal']
+            a = mimii_summary['abnormal']
+            pct = f'{100 * a / (n + a):.2f} %' if (n + a) else 'Pendiente'
+            comparison_rows.append({
+                'Dataset': row.dataset, 'Señal': row.tipo_senal, 'Unidad': 'Grabación WAV',
+                'Total': str(mimii_summary['total']), 'Normales': str(n), 'Anómalas': str(a),
+                '% anomalías': pct, 'Alcance': f'Un nivel SNR ({mimii_summary["snr"]} dB)',
+                'Fuente': 'Inventario de ZIP analizados'
+            })
+        else:
+            comparison_rows.append({
+                'Dataset': row.dataset, 'Señal': row.tipo_senal, 'Unidad': 'Pendiente',
+                'Total': 'Pendiente', 'Normales': 'Pendiente', 'Anómalas': 'Pendiente',
+                '% anomalías': 'Pendiente', 'Alcance': 'Dataset completo: pendiente',
+                'Fuente': 'Recuento global sin verificar'
+            })
+    compare_df = pd.DataFrame(comparison_rows)
+    st.dataframe(compare_df, hide_index=True, use_container_width=True, height=290,
+                 column_config={
+                     'Dataset': st.column_config.TextColumn(help='Conjunto de datos que se compara.'),
+                     'Señal': st.column_config.TextColumn(help='Modalidad principal de señal.'),
+                     'Unidad': st.column_config.TextColumn(help='Qué cuenta como una muestra; no se mezclan rodamientos y grabaciones.'),
+                     'Total': st.column_config.TextColumn(help='Total de registros de la unidad indicada.'),
+                     'Normales': st.column_config.TextColumn(help='Número de registros etiquetados como normales.'),
+                     'Anómalas': st.column_config.TextColumn(help='Número de registros etiquetados como anómalos.'),
+                     '% anomalías': st.column_config.TextColumn(help='Anómalas / (normales + anómalas) × 100.'),
+                     'Alcance': st.column_config.TextColumn(help='Condiciones o partición a las que se refieren las cifras.'),
+                     'Fuente': st.column_config.TextColumn(help='Procedencia de las cifras o estado pendiente.')
+                 })
+    st.download_button('Descargar comparativa CSV', compare_df.to_csv(index=False).encode('utf-8-sig'),
+                       file_name='ohiko_comparativa_muestras.csv', mime='text/csv')
+    st.caption('Para MIMII, cada nivel de ruido incluye versiones de las mismas grabaciones. '
+               'La comparativa utiliza solo un nivel (0 dB cuando está disponible), no suma los tres.')
+
+with tab3:
+    st.subheader('Señales y variables disponibles')
+    st.caption('Explora qué mide realmente cada dataset y qué información proviene de archivos, rutas o documentación. '
+               'No se presentan variables propuestas como si fueran columnas originales.')
+    choices = filtered['dataset'].tolist()
+    if not choices:
+        st.info('No hay datasets para los filtros seleccionados.')
+    else:
+        chosen_var = st.selectbox('Selecciona el dataset', choices, key='variable_dataset')
+        selected_record = ds.loc[ds['dataset'] == chosen_var].iloc[0]
+        entries = variables.loc[variables['dataset'] == chosen_var].copy()
+        signal_rows = entries[entries['tipo'].str.contains('Señal temporal', case=False, na=False)]
+        metadata_rows = entries[entries['tipo'].str.contains('Metadato', case=False, na=False)]
+        operating_rows = entries[~entries.index.isin(signal_rows.index) & ~entries.index.isin(metadata_rows.index)]
+
+        c1, c2, c3 = st.columns(3)
+        c1.metric('Modalidad', selected_record['tipo_senal'])
+        c2.metric('Formato', selected_record['formato'])
+        c3.metric('Elementos documentados', len(entries))
+        st.caption('Elementos documentados = filas del inventario de señales y metadatos; '
+                   'no equivale al número de columnas de una tabla de entrenamiento.')
+
+        if chosen_var == 'MIMII':
+            path = ROOT / 'data' / 'mimii_by_group.csv'
+            if path.exists():
+                measured = pd.read_csv(path)
+                for key in ['channels', 'sample_rate_hz', 'samples_per_channel', 'duration_seconds']:
+                    measured[key] = pd.to_numeric(measured[key], errors='coerce')
+                props = {}
+                for key in ['channels', 'sample_rate_hz', 'samples_per_channel', 'duration_seconds']:
+                    vals = sorted(measured[key].dropna().unique().tolist())
+                    props[key] = vals
+                st.markdown('#### Dimensiones técnicas comprobadas en los WAV')
+                m1,m2,m3,m4 = st.columns(4)
+                m1.metric('Canales', ', '.join(f'{int(x)}' for x in props['channels']) or 'Pendiente')
+                m2.metric('Frecuencia', ', '.join(f'{int(x):,}'.replace(',', '.') for x in props['sample_rate_hz']) + ' Hz' if props['sample_rate_hz'] else 'Pendiente')
+                m3.metric('Puntos por canal', ', '.join(f'{int(x):,}'.replace(',', '.') for x in props['samples_per_channel']) or 'Pendiente')
+                m4.metric('Duración', ', '.join(f'{x:g}' for x in props['duration_seconds']) + ' s' if props['duration_seconds'] else 'Pendiente')
+                st.caption('Valores leídos por el analizador de cabeceras WAV; representan propiedades de señal, no columnas tabulares independientes.')
+
+        def show_inventory(df, heading, explanation):
+            st.markdown('#### ' + heading)
+            st.caption(explanation)
+            if df.empty:
+                st.info('Pendiente: no hay elementos de esta categoría registrados en el inventario.')
+            else:
+                view = df[['variable_o_senal', 'descripcion', 'origen', 'verificacion']].rename(columns={
+                    'variable_o_senal': 'Señal o variable', 'descripcion': 'Qué representa',
+                    'origen': 'Dónde se encuentra', 'verificacion': 'Comprobación'
+                })
+                st.dataframe(view, hide_index=True, use_container_width=True, height=min(300, 65 + len(view) * 38),
+                    column_config={
+                        'Señal o variable': st.column_config.TextColumn(width='medium', help='Nombre documentado de la señal o metadato.'),
+                        'Qué representa': st.column_config.TextColumn(width='large', help='Descripción funcional del elemento.'),
+                        'Dónde se encuentra': st.column_config.TextColumn(width='medium', help='Archivo, ruta o fuente donde aparece.'),
+                        'Comprobación': st.column_config.TextColumn(width='medium', help='Nivel de verificación disponible.')
+                    })
+        show_inventory(signal_rows, '1. Señales medidas', 'Datos físicos recogidos por los sensores: audio, vibración o corriente.')
+        show_inventory(metadata_rows, '2. Etiquetas y metadatos', 'Información de identificación o clasificación obtenida de rutas, nombres o archivos auxiliares.')
+        show_inventory(operating_rows, '3. Condiciones y variables auxiliares', 'Parámetros experimentales u otros elementos documentados, cuando estén disponibles.')
+
+        st.info('**¿Número de columnas?** En señales WAV/MAT no existe necesariamente una tabla original de filas y columnas. '
+                'El número final de características del modelo dependerá de cómo segmentemos y procesemos las señales. '
+                'Hasta comprobarlo, no se asigna un número artificial.')
+        if not entries.empty:
+            st.download_button('Descargar inventario de variables', entries.to_csv(index=False).encode('utf-8-sig'),
+                               file_name=f'ohiko_variables_{chosen_var.lower().replace(" ", "_")}.csv', mime='text/csv')
+
+with tab4:
+    st.subheader('MIMII · Análisis de archivos originales')
+    st.caption('Resultados generados localmente a partir de ZIP oficiales, sin subir archivos WAV a GitHub. Este módulo muestra únicamente los ZIP que se hayan procesado.')
+    analysis_path = ROOT / 'data' / 'mimii_by_group.csv'
+    zip_path = ROOT / 'data' / 'mimii_by_zip.csv'
+    if not analysis_path.exists() or not zip_path.exists():
+        st.info('Todavía no se han importado resultados del analizador. Ejecuta scripts/analyze_mimii.py en tu equipo y sube los CSV generados a la carpeta data/ del repositorio.')
+    else:
+        mg = pd.read_csv(analysis_path)
+        mz = pd.read_csv(zip_path)
+        nzip = len(mz)
+        nnormal = int(mg['normal'].sum()) if len(mg) else 0
+        nabnormal = int(mg['abnormal'].sum()) if len(mg) else 0
+        total = nnormal + nabnormal
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric('ZIP procesados', f'{nzip} / 12')
+        k2.metric('Grabaciones etiquetadas', f'{total:,}')
+        k3.metric('Normales', f'{nnormal:,}')
+        k4.metric('Anómalas', f'{nabnormal:,}')
+        if nzip < 12:
+            st.warning(f'Resultados parciales: se han procesado {nzip} de los 12 ZIP del dataset. No representan la distribución global de MIMII.')
+        else:
+            st.success('Se han procesado los 12 ZIP previstos; verificar las advertencias del analizador antes de considerar completo el inventario.')
+        if total:
+            st.metric('Porcentaje anómalo (ZIP analizados)', f'{100 * nabnormal / total:.2f} %')
+            st.caption('Estos recuentos suman versiones WAV con diferentes niveles de SNR. No se deben interpretar como grabaciones independientes.')
+            snr_totals = mg.groupby('snr_db')[['wav_total', 'normal', 'abnormal']].sum()
+            if set([-6, 0, 6]).issubset(set(snr_totals.index)) and snr_totals.nunique().max() == 1:
+                base = snr_totals.loc[0]
+                st.info(f"Cada SNR incluye {int(base['wav_total']):,} WAV: {int(base['normal']):,} normales y {int(base['abnormal']):,} anómalos. Los 54.057 WAV de los tres SNR corresponden a versiones de una colección base de 18.019 grabaciones; no son 54.057 ejemplos independientes.")
+        warnings_path = ROOT / 'data' / 'mimii_warnings.csv'
+        if warnings_path.exists():
+            warnings = pd.read_csv(warnings_path)
+            if warnings.empty:
+                st.success('El analizador no ha registrado incidencias en los ZIP inspeccionados.')
+            else:
+                st.warning(f'Se han registrado {len(warnings)} incidencias. Revisa mimii_warnings.csv.')
+
+        st.subheader('Distribución por máquina, ID y nivel de ruido')
+        snrs = sorted(mg['snr_db'].dropna().unique().tolist())
+        selected_snrs = st.multiselect('Nivel SNR (dB)', snrs, default=snrs, key='mimii_snr')
+        machine_opts = sorted(mg['machine_type'].dropna().unique().tolist())
+        selected_machines = st.multiselect('Máquinas', machine_opts, default=machine_opts, key='mimii_machines')
+        sub = mg[mg['snr_db'].isin(selected_snrs) & mg['machine_type'].isin(selected_machines)].copy()
+        st.dataframe(sub, use_container_width=True, hide_index=True)
+        if len(sub):
+            by_machine = sub.groupby('machine_type')[['normal', 'abnormal']].sum()
+            st.bar_chart(by_machine, x_label='Máquina', y_label='Grabaciones WAV')
+        st.subheader('Archivos ZIP procesados')
+        st.dataframe(mz, use_container_width=True, hide_index=True)
+        st.download_button('Descargar desglose MIMII', mg.to_csv(index=False).encode('utf-8-sig'),
+                           file_name='mimii_by_group.csv', mime='text/csv')
+
+st.divider()
+st.caption('Para editar el catálogo, actualiza los CSV de la carpeta data/ en GitHub. Streamlit volverá a publicar los cambios.')
+
