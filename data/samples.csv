@@ -1,0 +1,8 @@
+dataset,subconjunto,maquina_o_estado,unidad,total,normales,anomalas,porcentaje_anomalias,procedencia_y_alcance
+MIMII,6_dB_valve / id_00 / abnormal,Válvula,Archivos WAV,119,0,119,100,"Captura de carpeta; solo clase anómala, no representa desbalance del subconjunto"
+MIMII-DUE,dev_data_valve / source_test,Válvula,Archivos WAV,600,Pendiente,Pendiente,Pendiente,"Captura Windows; distribución por clases pendiente"
+MIMII-DUE,dev_data_valve / target_test,Válvula,Archivos WAV,600,Pendiente,Pendiente,Pendiente,"Captura Windows; distribución por clases pendiente"
+MIMII-DG,valve / train,Válvula,Archivos WAV,3000,3000,0,0,"Captura Windows y nombres de entrenamiento; comprobar inventario exhaustivo"
+MIMII-DG,valve / test,Válvula,Archivos WAV,600,Pendiente,Pendiente,Pendiente,"Captura Windows; distribución pendiente de auditoría"
+Paderborn Bearing,K001 / 4 condiciones,Rodamiento sano,Archivos MAT,80,80,0,0,"Captura K001 y publicación; 80 mediciones de un único rodamiento"
+Paderborn Bearing,Conjunto completo,32 rodamientos,Rodamientos,32,6,26,81.25,"Recuento de rodamientos, no de mediciones; no interpretarlo como desbalance de filas"

@@ -1,0 +1,15 @@
+dataset,variable_o_senal,tipo,origen,descripcion,verificacion
+MIMII,Audio multicanal,Señal temporal,Archivos WAV,Amplitud acústica en ocho canales,Documentado y muestra previa
+MIMII,machine_id,Metadato,Ruta de archivo,Identificador de máquina,Observado en carpetas
+MIMII,estado,Metadato,Ruta de archivo,Normal o anómalo,Observado en carpetas
+MIMII-DUE,Audio mono,Señal temporal,Archivos WAV,Señal acústica,Documentado y muestra previa
+MIMII-DUE,domain,Metadato,Nombre de archivo,Source o target,Observado en nombres
+MIMII-DUE,section,Metadato,Nombre de archivo,Sección del experimento,Observado en nombres
+MIMII-DG,Audio mono,Señal temporal,Archivos WAV,Señal acústica,Documentado y muestra previa
+MIMII-DG,d1p / d1v / d2p / d2v,Metadatos,Archivos attributes CSV,Atributos y valores operativos según sección,Observado en archivos previos
+ToyADMOS,Audio,Señal temporal,Archivos WAV,Señal acústica de máquinas de juguete,Documentación general
+ToyADMOS2,Audio,Señal temporal,Archivos WAV,Señal acústica,Documentación general
+CWRU Bearing,Vibración,Señal temporal,Archivos MAT,Señal de vibración de rodamientos,Documentación general
+Paderborn Bearing,Vibración,Señal temporal,Archivos MAT,Aceleración del alojamiento del rodamiento,Documentado; estructura interna sin comprobar
+Paderborn Bearing,Corriente del motor,Señal temporal,Archivos MAT,Corrientes de fase del motor,Documentado; estructura interna sin comprobar
+Paderborn Bearing,Velocidad / par / fuerza radial / temperatura,Variables operativas,Archivos MAT y documentación,Medidas auxiliares bajo diferentes condiciones de ensayo,Documentado; nombres internos sin comprobar
