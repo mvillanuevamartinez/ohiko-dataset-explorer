@@ -69,7 +69,7 @@ c1.metric('Datasets visibles', len(filtered))
 c2.metric('Con señal acústica', int(filtered['tipo_senal'].eq('Audio').sum()))
 c3.metric('Con vibración', int(filtered['tipo_senal'].str.contains('Vibración').sum()))
 
-tab1, tab2, tab3, tab4, tab5 = st.tabs(['🗂️ Catálogo', '📊 Muestras y desbalanceo', '📐 Variables y señales', '🔬 MIMII · Análisis real', '⚙️ CWRU · Análisis real'])
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(['🗂️ Catálogo', '📊 Muestras y desbalanceo', '📐 Variables y señales', '🔬 MIMII · Análisis real', '⚙️ CWRU · Análisis real', '🔀 MIMII-DUE / DG · Análisis real'])
 
 with tab1:
     st.subheader('Comparación general')
@@ -598,6 +598,66 @@ with tab5:
                            file_name='cwru_file_analysis.csv',mime='text/csv')
     else:
         st.warning('Pendiente: inspección interna de los .mat. Ejecuta localmente scripts/analyze_cwru.py y sube cwru_file_analysis.csv a data/ en GitHub.')
+
+with tab6:
+    st.subheader('MIMII-DUE y MIMII-DG · Inventario de archivos originales')
+    st.caption('Recuentos obtenidos a partir de los nombres de los WAV (sección, dominio, partición y etiqueta van en el nombre). '
+               'Generados localmente con scripts/analyze_dcase.py; no se suben audios a GitHub.')
+    with st.expander('¿Qué significan sección, dominio y partición?'):
+        st.markdown('**Sección**: un subconjunto de cada tipo de máquina (en MIMII-DUE, aproximadamente un producto; en MIMII-DG, un tipo de cambio de condiciones).')
+        st.markdown('**Dominio**: *source* es la condición habitual, con muchos ejemplos; *target* es otra condición (otra velocidad, otro ruido) con muy pocos ejemplos para entrenar.')
+        st.markdown('**Partición oficial**: *train* contiene solo grabaciones normales; las anómalas aparecen únicamente en *test*.')
+    dg_path = ROOT / 'data' / 'dcase_by_group.csv'
+    if not dg_path.exists():
+        st.info('Todavía no hay resultados. Ejecuta scripts/analyze_dcase.py en tu equipo y sube los CSV generados a la carpeta data/ del repositorio.')
+    else:
+        dg = pd.read_csv(dg_path, dtype={'section': str})
+        datasets_dc = sorted(dg['dataset'].unique().tolist())
+        chosen_dc = st.radio('Dataset', datasets_dc, horizontal=True, key='dcase_ds')
+        sub = dg[dg['dataset'] == chosen_dc].copy()
+        machines_dc = sorted(sub['machine_type'].unique().tolist())
+        sel_m = st.multiselect('Máquinas', machines_dc, default=machines_dc, key='dcase_machines')
+        sub = sub[sub['machine_type'].isin(sel_m)]
+        total = int(sub['n_files'].sum())
+        by_label = sub.groupby('label')['n_files'].sum()
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric('WAV reconocidos', f'{total:,}')
+        k2.metric('Normales', f"{int(by_label.get('normal', 0)):,}")
+        k3.metric('Anómalos', f"{int(by_label.get('anomaly', 0)):,}")
+        k4.metric('Máquinas', len(sel_m))
+        if int(by_label.get('sin_etiqueta', 0)):
+            st.warning(f"{int(by_label['sin_etiqueta']):,} WAV de evaluación no llevan etiqueta en el nombre y no se pueden usar como datos etiquetados.")
+        anom_train = int(sub[(sub['split'] == 'train') & (sub['label'] == 'anomaly')]['n_files'].sum())
+        if anom_train == 0:
+            st.info('La partición oficial de entrenamiento no contiene anómalos. Para el test diagnóstico binario habrá que construir otra partición con los anómalos de test.')
+
+        st.markdown('#### Reparto por máquina, partición, dominio y etiqueta')
+        pivot = sub.pivot_table(index=['machine_type', 'split', 'domain'], columns='label', values='n_files',
+                                aggfunc='sum', fill_value=0).reset_index()
+        st.dataframe(pivot, hide_index=True, use_container_width=True)
+        chart = sub.groupby(['machine_type', 'label'])['n_files'].sum().unstack(fill_value=0)
+        st.bar_chart(chart, x_label='Máquina', y_label='Archivos WAV')
+
+        with st.expander('Detalle por sección'):
+            st.dataframe(sub, hide_index=True, use_container_width=True)
+
+        fmt_path = ROOT / 'data' / 'dcase_audio_format.csv'
+        if fmt_path.exists():
+            fmt = pd.read_csv(fmt_path)
+            st.markdown('#### Formato del audio (un WAV de muestra por máquina)')
+            st.dataframe(fmt[fmt['dataset'] == chosen_dc], hide_index=True, use_container_width=True)
+        warn_path = ROOT / 'data' / 'dcase_warnings.csv'
+        if warn_path.exists():
+            wd = pd.read_csv(warn_path)
+            wd = wd[wd['dataset'] == chosen_dc]
+            if wd.empty:
+                st.success('Todos los WAV encontrados siguen el patrón de nombre esperado.')
+            else:
+                st.warning(f'{len(wd)} archivos no siguen el patrón esperado. Revisa dcase_warnings.csv.')
+                st.dataframe(wd, hide_index=True, use_container_width=True)
+        st.download_button('Descargar recuento MIMII-DUE / DG', sub.to_csv(index=False).encode('utf-8-sig'),
+                           file_name=f'{chosen_dc.lower()}_by_group.csv', mime='text/csv')
+
 
 st.divider()
 st.caption('Para editar el catálogo, actualiza los CSV de la carpeta data/ en GitHub. Streamlit volverá a publicar los cambios.')
