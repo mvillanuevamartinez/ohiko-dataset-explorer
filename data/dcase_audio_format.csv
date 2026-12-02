@@ -1,0 +1,6 @@
+﻿dataset,machine_type,sample_rate_hz,channels,bits_per_sample,duration_seconds
+MIMII-DG,bearing,16000,1,16,10.0
+MIMII-DG,fan,16000,1,16,10.0
+MIMII-DG,gearbox,16000,1,16,10.0
+MIMII-DG,slider,16000,1,16,10.0
+MIMII-DG,valve,16000,1,16,10.0
