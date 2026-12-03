@@ -69,7 +69,7 @@ c1.metric('Datasets visibles', len(filtered))
 c2.metric('Con señal acústica', int(filtered['tipo_senal'].eq('Audio').sum()))
 c3.metric('Con vibración', int(filtered['tipo_senal'].str.contains('Vibración').sum()))
 
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(['🗂️ Catálogo', '📊 Muestras y desbalanceo', '📐 Variables y señales', '🔬 MIMII', '⚙️ CWRU', '🔀 MIMII-DUE / DG'])
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(['🗂️ Catálogo', '📊 Muestras y desbalanceo', '📐 Variables y señales', '🔬 MIMII', '⚙️ CWRU Bearing', '🔀 MIMII-DUE / DG'])
 
 with tab1:
     st.subheader('Comparación general')
