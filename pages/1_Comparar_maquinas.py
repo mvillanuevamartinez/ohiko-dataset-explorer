@@ -31,8 +31,14 @@ ESPERADO = {
 }
 
 
+def firma():
+    """Fechas de modificación de los CSV: si cambian, la caché se renueva sola."""
+    return tuple((n, (DATA / n).stat().st_mtime if (DATA / n).exists() else None)
+                 for n in ("mimii_by_group.csv", "dcase_by_group.csv"))
+
+
 @st.cache_data
-def cargar():
+def cargar(firma_csv):
     mimii = pd.read_csv(DATA / "mimii_by_group.csv") if (DATA / "mimii_by_group.csv").exists() else None
     dcase = (pd.read_csv(DATA / "dcase_by_group.csv", dtype={"section": str})
              if (DATA / "dcase_by_group.csv").exists() else None)
@@ -69,7 +75,7 @@ with st.expander("¿Por qué comparar por máquina?"):
         "- **MIMII-DUE y MIMII-DG:** se cuentan train y test oficiales juntos. Dentro de cada máquina hay 3 secciones y "
         "dos dominios (source y target). El train oficial solo tiene normales, así que para el test habrá que rehacer la partición.")
 
-mimii, dcase = cargar()
+mimii, dcase = cargar(firma())
 if mimii is None and dcase is None:
     st.info("Faltan data/mimii_by_group.csv y data/dcase_by_group.csv.")
     st.stop()

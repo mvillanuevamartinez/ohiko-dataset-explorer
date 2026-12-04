@@ -36,9 +36,15 @@ def familia(v):
     return "Forma de onda"
 
 
+def ficheros():
+    """Lista (ruta, fecha de modificación) de los CSV: si cambian, la caché se renueva sola."""
+    return tuple((str(f), f.stat().st_mtime) for f in sorted(DATA.glob("audio_features_*.csv"))
+                 if "warnings" not in f.name)
+
+
 @st.cache_data
-def cargar():
-    tablas = [pd.read_csv(f) for f in sorted(DATA.glob("audio_features_*.csv")) if "warnings" not in f.name]
+def cargar(firma):
+    tablas = [pd.read_csv(ruta) for ruta, _ in firma]
     return pd.concat(tablas, ignore_index=True) if tablas else None
 
 
@@ -71,7 +77,7 @@ with st.expander("¿Cómo se lee esta página?"):
         "eso lo dirá el test diagnóstico.\n"
         "- Se calcula con todos los datos, sin partición train/test. Es descriptivo, no el resultado de un modelo.")
 
-df = cargar()
+df = cargar(ficheros())
 if df is None:
     st.info("Todavía no hay resultados. Ejecuta scripts/extract_audio_features.py en tu equipo y sube los "
             "data/audio_features_*.csv generados.")
