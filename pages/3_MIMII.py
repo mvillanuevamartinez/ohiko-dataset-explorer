@@ -8,7 +8,7 @@ import altair as alt
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title='OHIKO | MIMII', page_icon='🔊', layout='wide')
+st.set_page_config(page_title='OHIKO | MIMII Contexto', page_icon='🔊', layout='wide')
 ROOT = Path(__file__).resolve().parent.parent
 PAPERS = {'MIMII':'https://arxiv.org/abs/1909.09347','MIMII-DUE':'https://arxiv.org/abs/2105.02702','MIMII-DG':'https://arxiv.org/abs/2205.13879'}
 DATA = {'MIMII':'https://zenodo.org/records/3384388','MIMII-DUE':'https://zenodo.org/records/4740355','MIMII-DG':'https://zenodo.org/records/6529888'}
