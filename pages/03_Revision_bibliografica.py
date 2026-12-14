@@ -33,6 +33,117 @@ ROWS = [
 ("B02",2021,"DCASE 2021 Task 2: Unsupervised Anomalous Sound Detection under Domain Shifted Conditions","MIMII-DUE|ToyADMOS2","Incluida en benchmark","Dataset / baseline","Benchmark / índice","Autoencoder, MobileNetV2 y sistemas de participantes","Resultados por máquina y dominio; informes técnicos.","Localizar comparativas de válvulas bajo domain shift.","https://dcase.community/challenge2021/task-unsupervised-detection-of-anomalous-sounds-results"),
 ("B03",2022,"DCASE 2022 Task 2: Unsupervised Anomalous Sound Detection Applying Domain Generalization Techniques","MIMII-DG|ToyADMOS2","Incluida en benchmark","Dataset / baseline","Benchmark / índice","Autoencoder, MobileNetV2 y sistemas de participantes","AUC/pAUC, F1, precisión y recall; informes por máquina.","Localizar comparativas de generalización.","https://dcase.community/challenge2022/task-unsupervised-anomalous-sound-detection-for-machine-condition-monitoring-results"),
 ]
+DETAILS = {
+    "E01": [
+        "Estudia si las características acústicas convencionales pierden información útil para identificar averías, especialmente los sonidos agudos de la maquinaria. Utiliza grabaciones MIMII de varios tipos de máquina, incluida la válvula, y un conjunto de compresores.",
+        "Construye espectrogramas inverse-Mel, que dan mayor resolución a las frecuencias altas, y los compara con Mel y combinaciones de ambos. Mantiene un autoencoder profundo como detector para analizar el efecto de cambiar la representación del sonido."
+    ],
+    "E02": [
+        "Parte de un problema industrial habitual: hay muchos ejemplos de funcionamiento normal y pocos fallos representativos. Trabaja con las máquinas del reto DCASE 2020.",
+        "Entrena un clasificador con sonidos normales y ejemplos negativos sustitutos (proxy outliers). Analiza qué negativos conviene elegir según su similitud acústica y las condiciones de grabación."
+    ],
+    "E03": [
+        "Estudia la detección de fallos desconocidos a partir de sonidos normales en las seis categorías de DCASE 2020, que incluyen Valve y ToyCar.",
+        "Transforma el audio en espectrogramas Mel y entrena autoencoders con unidades LSTM, capaces de captar la evolución temporal del sonido. La anomalía se estima a partir de la dificultad para reconstruir el sonido."
+    ],
+    "E04": [
+        "Investiga el cambio de dominio en DCASE 2021: existen aproximadamente 1.000 ejemplos normales del dominio de origen y solo tres del destino por sección de máquina.",
+        "Aprende vectores de características con sub-cluster AdaCos y ajusta distribuciones distintas para cada dominio. La falta de probabilidad de un nuevo sonido bajo esas distribuciones actúa como puntuación de anomalía."
+    ],
+    "E05": [
+        "Estudia cómo reconocer sonidos anómalos cuando cambian las condiciones acústicas. Usa las siete categorías de DCASE 2021, incluida Valve, con secciones divididas en origen y destino.",
+        "Calcula STFT con ventanas Hann de 1024 puntos y salto de 512; convierte a 128 bandas Mel en dB y estandariza. Una ResNet extrae características; el modelo se ajusta primero en origen y después con ambos dominios. Compara GMM y One-Class SVM como detectores."
+    ],
+    "E06": [
+        "Investiga si el preentrenamiento autosupervisado permite aprender representaciones útiles de los sonidos normales para detectar fallos en condiciones de dominio desconocidas.",
+        "Evalúa estrategias de preentrenamiento y entrenamiento en los audios de DCASE 2022, procedentes de MIMII-DG y ToyADMOS2. La tarea requiere estimar anomalías sin etiquetas de dominio disponibles durante la evaluación."
+    ],
+    "E07": [
+        "Investiga cómo aprovechar ejemplos externos y aprender la distribución de sonidos normales dentro del mismo entrenamiento. Evalúa MIMII y el reto DCASE 2020.",
+        "Entrena un codificador Conformer mediante aprendizaje multitarea y obtiene puntuaciones de anomalía a diferentes escalas. Integra la exposición a sonidos externos (outliers) y el modelado de las muestras normales."
+    ],
+    "E08": [
+        "Aborda la escasez de grabaciones de fallos y los cambios de distribución causados por el ruido o las condiciones de funcionamiento. Evalúa conjuntos de retos DCASE con cambios de dominio.",
+        "Propone MS-D2AE, un autoencoder no supervisado que combina información a varias escalas y dos decodificadores. El enfoque busca aprender mejor las características de sonidos normales aun cuando el entorno acústico varía."
+    ],
+    "E09": [
+        "Examina en profundidad los archivos de vibración de rodamientos de CWRU, con defectos y condiciones de funcionamiento diferentes.",
+        "Aplica tres técnicas diagnósticas consolidadas a los registros y analiza qué señales permiten identificar el fallo con facilidad y cuáles presentan problemas. Ofrece una referencia para interpretar el rendimiento de nuevos algoritmos."
+    ],
+    "E10": [
+        "Revisa los problemas de las particiones habituales de CWRU: segmentos correlacionados pueden llegar a entrenamiento y prueba, y la clasificación de una sola etiqueta dificulta representar varios fallos simultáneos.",
+        "Propone una formulación multietiqueta en la que se detecta la presencia de cada defecto según su localización. Compara modelos profundos y diseña particiones para mitigar la fuga de información entre registros."
+    ],
+    "E11": [
+        "Busca que el diagnóstico de rodamientos pueda explicarse utilizando propiedades físicas de las señales, además de obtener una categoría de fallo. Estudia señales de vibración de CWRU y Paderborn.",
+        "Convierte la vibración a representaciones espectrales con Hilbert y Fourier. Una CNN con atención de canales propone el diagnóstico y un LLM ajustado combina condiciones operativas, características espectrales y predicción para generar una explicación."
+    ],
+    "E12": [
+        "Explora el mantenimiento predictivo en dispositivos de bajo coste mediante señales de vibración de Paderborn. La inferencia se diseña para microcontroladores y la parte cuántica se utiliza durante el entrenamiento.",
+        "Extrae características, selecciona variables mediante mRMR formulado para VQE y entrena una One-Class SVM mediante un algoritmo variacional con Pauli-correlation encoding. Compara las soluciones con optimización clásica; los experimentos son de pequeña escala en simulador."
+    ],
+    "E13": [
+        "Investiga cómo recuperar detalles de alta frecuencia que el espectrograma log-Mel puede atenuar y cómo reducir falsas alarmas cuando máquinas distintas suenan de forma muy parecida.",
+        "FGASpecNet añade una rama de mejora espectral y atención que pondera intervalos temporales y bandas de frecuencia. Combina pérdidas de clasificación y aprendizaje métrico con prototipos múltiples; evalúa DCASE 2020."
+    ],
+    "E14": [
+        "Estudia la combinación de distintas representaciones espectrales en las cinco máquinas industriales de DCASE 2022, incluida la válvula.",
+        "Genera dos versiones aumentadas de cada audio normal y aprende representaciones compartidas y específicas de cada espectro. Puntúa la distancia al vecino normal más cercano de la sección; selecciona checkpoints con validación normal separada."
+    ],
+    "E15": [
+        "Propone diagnosticar defectos de rodamientos a partir de vibraciones originales, con el objetivo de reducir la selección manual de características. Evalúa CWRU, PU (Paderborn) y SDUST.",
+        "KanMSConv combina convoluciones de distintas escalas con una red Kolmogorov–Arnold (KAN). Aprende características directamente de señales unidimensionales y evalúa la clasificación en diferentes cargas y conjuntos de datos."
+    ],
+    "E16": [
+        "Explora el diagnóstico de rodamientos cuando cambia la condición de operación, un problema análogo al cambio de dominio acústico, aunque usa vibración.",
+        "Combina descriptores de envolvente en el dominio de órdenes con adaptación de dominio guiada por conocimiento físico. Busca que las características del fallo sean comparables bajo diferentes condiciones de rotación."
+    ],
+    "D01": [
+        "Publicación original de Hitachi. Describe cómo se grabaron válvulas, bombas, ventiladores y guías lineales reales en funcionamiento normal y con fallos reproducidos de forma controlada.",
+        "Combina grabaciones de maquinaria con ruido registrado en fábricas, a distintos niveles SNR. Presenta un detector de referencia basado en autoencoder; la evaluación distingue tipos de máquina y unidades."
+    ],
+    "D02": [
+        "Amplía MIMII para simular diferencias entre las condiciones en que se entrena un detector y aquellas en que posteriormente opera. Incluye válvulas, ventiladores, bombas, guías y engranajes.",
+        "Registra sonidos normales y anómalos bajo configuraciones operativas y ambientales diferentes, organizadas en dominios de origen y destino. Evalúa métodos de detección de anomalías ante esos cambios."
+    ],
+    "D03": [
+        "Crea un benchmark en el que el cambio de dominio puede ser difícil de reconocer. Incluye cinco categorías industriales y tres escenarios de cambio por categoría, entre ellas Valve.",
+        "Introduce varias configuraciones de los parámetros de dominio y cambios ambientales. Evalúa dos detectores de referencia para estudiar la generalización sin depender de que se conozca el dominio de la grabación."
+    ],
+    "D04": [
+        "Describe la construcción de un conjunto acústico a partir de máquinas en miniatura. Incluye tareas fijas y móviles y sonidos de equipos normales y dañados experimentalmente.",
+        "Registra con cuatro micrófonos a 48 kHz. Los tres subconjuntos representan diferentes tareas de inspección y diagnóstico; permite estudiar detección acústica con fallos controlados."
+    ],
+    "D05": [
+        "Amplía ToyADMOS para incluir cambios de dominio en máquinas de juguete, controlando también la intensidad del daño. Contiene tareas de geometría fija y tareas móviles.",
+        "Varía modelos, piezas, velocidad y disposición de micrófonos. Cada subconjunto ofrece más de 27.000 muestras normales y 8.000 anómalas, registradas mediante cinco a ocho micrófonos."
+    ],
+    "D06": [
+        "Presenta el banco de ensayos de Paderborn para diagnosticar daños en rodamientos, con señales eléctricas y de vibración de sistemas electromecánicos.",
+        "Describe la generación de datos y sus daños, y evalúa clasificadores usando la corriente del motor para detectar incluso rodamientos externos. Compara su capacidad diagnóstica con señales de vibración."
+    ],
+    "B01": [
+        "Índice oficial de resultados de DCASE 2020, que reúne sistemas entrenados con sonidos normales para detectar anomalías desconocidas. Combina categorías de MIMII y ToyADMOS.",
+        "Publica informes y resultados de cada participante. Se pueden consultar AUC y pAUC por máquina, incluida Valve, separando desarrollo y evaluación."
+    ],
+    "B02": [
+        "Índice oficial del reto DCASE 2021, centrado en identificar anomalías cuando las condiciones acústicas de entrenamiento y prueba son distintas.",
+        "Reúne sistemas participantes y baselines evaluados bajo el protocolo común del reto. Las tablas permiten localizar las puntuaciones de Valve y otras máquinas en desarrollo y evaluación."
+    ],
+    "B03": [
+        "Índice oficial de DCASE 2022, dedicado a la generalización cuando no se conoce el dominio de las grabaciones de evaluación.",
+        "Compara diferentes técnicas de detección a partir de sonidos normales bajo cambios de dominio. Incluye informes técnicos y tablas AUC/pAUC por máquina; permite localizar los experimentos específicos de Valve."
+    ]
+}
+
+FEATURED_REASONS = {
+    "E01": "Es la lectura más directamente relacionada con el caso de válvulas: estudia el efecto de cambiar la representación de frecuencias antes de entrenar el detector. Ayuda a entender qué información acústica puede perderse al usar Mel.",
+    "E05": "Conecta MIMII-DUE y válvulas con un método de detección One-Class SVM. Es una referencia clásica relevante para estudiar métodos basados en kernels y el efecto del cambio de dominio.",
+    "E08": "Complementa MIMII-DG al estudiar cómo reconstruir sonidos normales cuando cambian las condiciones. Permite entender el papel de la arquitectura multiescala en la generalización.",
+    "E12": "Es un antecedente explícito de optimización cuántica aplicada al mantenimiento predictivo en uno de los siete datasets. Usa vibración de rodamientos, y sus experimentos permiten conocer qué aportan VQE y el entrenamiento variacional frente a referencias clásicas.",
+    "E10": "Es importante para interpretar cualquier resultado experimental: muestra por qué una partición con segmentos correlacionados puede dar métricas demasiado optimistas. La lección es transferible a grabaciones acústicas."
+}
+
 COLS=["ID","Año","Título","Datasets","Válvulas","Enfoque","Tipo","Método","Resultado / alcance","Utilidad OHIKO","Enlace"]
 DATASETS=["MIMII","MIMII-DUE","MIMII-DG","ToyADMOS","ToyADMOS2","CWRU Bearing","Paderborn Bearing"]
 df=pd.DataFrame(ROWS,columns=COLS)
@@ -48,14 +159,11 @@ c4.metric("Cuántica / híbrida",int(df["Enfoque"].eq("Cuántica / híbrida").su
 
 st.sidebar.header("Filtros bibliográficos")
 chosen=st.sidebar.multiselect("Datasets",DATASETS)
-types=st.sidebar.multiselect("Tipo de publicación",sorted(df["Tipo"].unique()))
 lo,hi=st.sidebar.slider("Año",int(df["Año"].min()),int(df["Año"].max()),(int(df["Año"].min()),int(df["Año"].max())))
 query=st.sidebar.text_input("Buscar título, método o término",placeholder="Ej. SVM, inverse-Mel o VQE")
 view=df[df["Año"].between(lo,hi)].copy()
 if chosen:
     view=view[view["Datasets"].map(lambda x: bool(set(x.split("|")) & set(chosen)))]
-if types:
-    view=view[view["Tipo"].isin(types)]
 if query.strip():
     view=view[view.astype(str).apply(lambda row: query.strip().casefold() in " ".join(row).casefold(),axis=1)]
 view=view.copy()
@@ -66,12 +174,13 @@ view["Datasets"]=view["Datasets"].str.replace("|",", ",regex=False)
 catalog,notes=st.tabs(["📚 Catálogo completo","🔬 Lecturas destacadas"])
 with catalog:
     st.subheader(f"Referencias visibles: {len(view)}")
-    st.dataframe(view,hide_index=True,use_container_width=True,height=550,column_config={
+    catalog_view = view.drop(columns="Válvulas")
+    st.dataframe(catalog_view,hide_index=True,use_container_width=True,height=550,column_config={
         "Enlace":st.column_config.LinkColumn("Fuente",display_text="Abrir publicación"),
         "Título":st.column_config.TextColumn("Título",width="large"),
         "Resultado / alcance":st.column_config.TextColumn("Resultado / alcance",width="large"),
         "Utilidad OHIKO":st.column_config.TextColumn("Utilidad OHIKO",width="large")})
-    st.download_button("Descargar selección como CSV",view.to_csv(index=False).encode("utf-8-sig"),file_name="ohiko_bibliografia.csv",mime="text/csv")
+    st.download_button("Descargar selección como CSV",catalog_view.to_csv(index=False).encode("utf-8-sig"),file_name="ohiko_bibliografia.csv",mime="text/csv")
     if view.empty:
         st.warning("No hay resultados con estos filtros.")
     else:
@@ -80,17 +189,32 @@ with catalog:
         r=view.loc[view["ID"]==sel].iloc[0]
         st.markdown(f"**{r['Título']}** ({r['Año']})")
         st.caption(f"{r['Tipo']} · {r['Enfoque']} · {r['Datasets']}")
-        st.write("Válvulas:",r["Válvulas"])
-        st.write("Método:",r["Método"])
-        st.write("Resultado / alcance:",r["Resultado / alcance"])
-        st.write("Utilidad OHIKO:",r["Utilidad OHIKO"])
+        context, procedure = DETAILS[sel]
+        st.markdown("#### ¿Qué estudia?")
+        st.write(context)
+        st.markdown("#### ¿Cómo lo hace?")
+        st.write(procedure)
+        st.markdown("#### Datos y metodología")
+        st.write(f"**Datasets:** {r['Datasets']}")
+        st.write(f"**Alcance en válvulas:** {r['Válvulas']}")
+        st.write(f"**Método:** {r['Método']}")
+        st.markdown("#### Resultados y alcance")
+        st.write(r["Resultado / alcance"])
+        st.markdown("#### Relación con OHIKO")
+        st.write(r["Utilidad OHIKO"])
         st.markdown(f"[Abrir fuente original]({r['Enlace']})")
 with notes:
-    st.subheader("Prioridades de lectura")
+    st.subheader("Lecturas destacadas")
+    st.write("Esta selección conecta los objetivos de OHIKO con cinco temas: señales de válvulas, detección con cambios de dominio, métodos clásicos comparables con QML, optimización cuántica y evaluación rigurosa. El interés se basa en el contenido y la metodología de los trabajos.")
     for ref in ["E01","E05","E08","E12","E10"]:
         r=df.loc[df["ID"]==ref].iloc[0]
         with st.expander(f"{ref} · {r['Título']}",expanded=ref in ["E01","E12"]):
+            st.markdown("**Por qué está destacada**")
+            st.write(FEATURED_REASONS[ref])
+            st.markdown("**Qué investiga y cómo**")
+            st.write(DETAILS[ref][0])
+            st.write(DETAILS[ref][1])
+            st.markdown("**Resultado / alcance**")
             st.write(r["Resultado / alcance"])
-            st.write(r["Utilidad OHIKO"])
             st.markdown(f"[Abrir publicación]({r['Enlace']})")
     st.caption("Las cifras pendientes se mantienen sin imputar. Los resultados citados corresponden al protocolo de cada fuente.")
