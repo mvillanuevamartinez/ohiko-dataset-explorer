@@ -48,7 +48,6 @@ c4.metric("Cuántica / híbrida",int(df["Enfoque"].eq("Cuántica / híbrida").su
 
 st.sidebar.header("Filtros bibliográficos")
 chosen=st.sidebar.multiselect("Datasets",DATASETS)
-focus=st.sidebar.radio("Prioridad",["Todas","Familia MIMII + válvulas","Cuántica / híbrida","MIMII + válvulas o cuántica"])
 types=st.sidebar.multiselect("Tipo de publicación",sorted(df["Tipo"].unique()))
 lo,hi=st.sidebar.slider("Año",int(df["Año"].min()),int(df["Año"].max()),(int(df["Año"].min()),int(df["Año"].max())))
 query=st.sidebar.text_input("Buscar título, método o término",placeholder="Ej. SVM, inverse-Mel o VQE")
@@ -57,14 +56,6 @@ if chosen:
     view=view[view["Datasets"].map(lambda x: bool(set(x.split("|")) & set(chosen)))]
 if types:
     view=view[view["Tipo"].isin(types)]
-valve=view["Válvulas"].ne("No") & view["Datasets"].map(lambda x:any(d.startswith("MIMII") for d in x.split("|")))
-quantum=view["Enfoque"].eq("Cuántica / híbrida")
-if focus=="Familia MIMII + válvulas":
-    view=view[valve]
-elif focus=="Cuántica / híbrida":
-    view=view[quantum]
-elif focus=="MIMII + válvulas o cuántica":
-    view=view[valve|quantum]
 if query.strip():
     view=view[view.astype(str).apply(lambda row: query.strip().casefold() in " ".join(row).casefold(),axis=1)]
 view=view.copy()
@@ -72,7 +63,7 @@ view["_prioridad"]=view.apply(lambda r:0 if r["Válvulas"]=="Resultado específi
 view=view.sort_values(["_prioridad","Año","ID"],ascending=[True,False,True]).drop(columns="_prioridad")
 view["Datasets"]=view["Datasets"].str.replace("|",", ",regex=False)
 
-catalog,notes=st.tabs(["📚 Catálogo completo","🔬 Lectura y diseño experimental"])
+catalog,notes=st.tabs(["📚 Catálogo completo","🔬 Lecturas destacadas"])
 with catalog:
     st.subheader(f"Referencias visibles: {len(view)}")
     st.dataframe(view,hide_index=True,use_container_width=True,height=550,column_config={
@@ -102,13 +93,4 @@ with notes:
             st.write(r["Resultado / alcance"])
             st.write(r["Utilidad OHIKO"])
             st.markdown(f"[Abrir publicación]({r['Enlace']})")
-    st.subheader("Propuesta para OHIKO (no resultados publicados)")
-    st.markdown("""
-- Replicar primero en válvulas MIMII, DUE y DG con split por grabación, máquina/sección y dominio según el objetivo.
-- Contrastar MFCC, bandas espectrales, RMS, factor de cresta y características inverse-Mel; ajustar transformaciones solo sobre entrenamiento.
-- Comparar One-Class SVM clásico con un método one-class de kernel cuántico bajo idéntico protocolo; si se emplea QSVM supervisado, separar esa tarea.
-- Medir ROC-AUC, pAUC (FPR límite documentado), PR-AUC y coste computacional; registrar semillas, qubits, shots y tiempos.
-- Evitar comparar directamente métricas de protocolos supervisados, no supervisados o dominios diferentes.
-- La ausencia de referencias QML acústicas confirmadas en este inventario no demuestra novedad ni ventaja cuántica.
-""")
     st.caption("Las cifras pendientes se mantienen sin imputar. Los resultados citados corresponden al protocolo de cada fuente.")
