@@ -237,6 +237,32 @@ else:
         "auroc_target": "AUROC en target"}).round(3), hide_index=True)
     st.caption("Fuente: data/supervisado_vs_anomalias_resumen.csv (media de las repeticiones).")
 
+st.subheader("Conclusión (válvula, ejecución del 15/12/2026)")
+st.markdown("""
+- **Con anomalías conocidas, la clasificación supervisada supera claramente a la detección de una
+  clase.** El mejor supervisado (HistGradientBoosting) obtiene un AUROC de 0,96 en MIMII-DG y de
+  0,94 en MIMII-DUE, frente a un máximo de 0,63 y 0,65 de los modelos de una clase (LOF).
+- **La ventaja supervisada no procede del dominio.** Medido por separado dentro de cada dominio,
+  el mejor supervisado mantiene AUROC de 0,94 (source) y 0,98 (target) en MIMII-DG, y de 0,91 y
+  0,92 en MIMII-DUE. El modelo detecta la avería, no la condición de grabación.
+- **Con anomalías no vistas, los supervisados pierden una parte importante de su ventaja.** En
+  MIMII-DG el mejor baja de 0,96 a 0,84; en MIMII-DUE, de 0,94 a 0,70, muy cerca del mejor modelo
+  de una clase (0,65). Su rendimiento depende, por tanto, de haber visto averías del mismo
+  contexto, tal como describe la literatura.
+- **Los modelos de una clase rinden poco con estas variables** (AUROC entre 0,50 y 0,65, sin
+  apenas diferencia entre anomalías conocidas y no vistas, como corresponde a modelos que no
+  usan anomalías). Es un rango similar al del modelo de referencia publicado para la válvula
+  (0,53 a 0,67), lo que indica que la detección de una clase necesitará mejores variables o
+  modelos más elaborados.
+
+En conjunto, los datos respaldan las dos posiciones: la clasificación supervisada es un
+diagnóstico válido y muestra que las variables contienen información sobre la avería, pero sus
+resultados son una cota optimista que no se mantiene ante anomalías de un contexto no visto. Por
+ello se recomienda conservar el test supervisado como filtro y desarrollar en paralelo la línea
+de detección de anomalías.
+""")
+st.caption("Pendiente: repetir con MIMII válvula a 0 dB cuando exista audio_features_mimii.csv.")
+
 st.header("Propuesta de trabajo")
 st.markdown("""
 1. Mantener el test diagnóstico supervisado como filtro: descarta conjuntos sin señal o
