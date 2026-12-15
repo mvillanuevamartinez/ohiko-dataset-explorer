@@ -6,7 +6,6 @@ import altair as alt
 import numpy as np
 import pandas as pd
 import streamlit as st
-from scipy.stats import rankdata
 
 st.set_page_config(page_title="Del audio a la tabla", layout="wide")
 
@@ -65,7 +64,7 @@ def auc_univariante(x, y):
     n1, n0 = int(y.sum()), int(len(y) - y.sum())
     if n1 == 0 or n0 == 0:
         return np.nan
-    r = rankdata(x)
+    r = pd.Series(x).rank().to_numpy()  # rangos medios en empates, sin scipy
     auc = (r[y == 1].sum() - n1 * (n1 + 1) / 2) / (n1 * n0)
     return max(auc, 1 - auc)
 
