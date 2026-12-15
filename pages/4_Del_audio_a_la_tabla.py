@@ -171,9 +171,14 @@ st.markdown("""
    frecuencias, de los graves a los agudos. La transformada rápida de Fourier (FFT) calcula, para
    cada trama, cuánta energía hay en cada frecuencia. Ese resultado es el **espectro**, y la
    sucesión de espectros a lo largo del tiempo es el **espectrograma**.
-5. **Resumen.** Cada característica calculada por trama se resume en dos números por grabación:
-   la media, que describe el sonido en conjunto, y la desviación típica, que indica cuánto varía a
-   lo largo de los 10 s.
+5. **Resumen por grabación.** Lo calculado en cada trama se reduce a unos pocos números por
+   grabación, de forma distinta según la familia:
+   - **Tiempo** (`rms`, `pico`, `curtosis`…): se calculan directamente sobre la señal completa.
+   - **Intensidad por trama:** se resume en cuánto varía de una trama a otra (`rms_tramas_cv`) y
+     en la trama más fuerte respecto a la media (`rms_tramas_max_media`).
+   - **Frecuencia y bandas:** un valor por grabación, obtenido a partir de todas sus tramas.
+   - **MFCC:** se guardan dos números por coeficiente: la media, que describe el sonido en
+     conjunto, y la desviación típica, que indica cuánto varía a lo largo de los 10 s.
 
 La página «Estadísticas del sonido» muestra ejemplos de ondas y espectros de grabaciones normales
 y anómalas.

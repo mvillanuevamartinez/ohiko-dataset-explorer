@@ -92,8 +92,7 @@ st.markdown("""
 moderado. Se trata con pesos por clase (`class_weight="balanced"`), que dan más importancia a
 cada anómala durante el entrenamiento, y con métricas que no se dejan engañar por la clase
 mayoritaria: la AUPRC, cuyo valor al azar es la prevalencia, y la tasa de detección a un nivel
-fijo de falsas alarmas. El test diagnóstico ya aplica ambas medidas, y en el CSE-CIC-IDS2018 se
-trabajó con proporciones similares.
+fijo de falsas alarmas. El test diagnóstico ya aplica ambas medidas.
 
 **Ejemplos etiquetados de las dos clases: se cumple.** MIMII incluye las anómalas etiquetadas, y
 en MIMII-DUE y MIMII-DG se encuentran en la prueba oficial. Basta con rehacer la partición
@@ -271,8 +270,6 @@ st.markdown("""
 3. Para la fase de modelado, plantear las dos líneas en paralelo: QSVM frente a SVM
    (clasificación), y one-class QSVM o autoencoder cuántico frente a One-Class SVM, Isolation
    Forest o autoencoder (detección de anomalías).
-4. Decidir con el equipo cuál es el objetivo principal del modelo final, a la vista de los
-   resultados de esta página.
 """)
 
 st.divider()

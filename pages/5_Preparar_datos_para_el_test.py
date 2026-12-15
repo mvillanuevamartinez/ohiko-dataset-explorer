@@ -203,10 +203,11 @@ reconocería una grabación que ya ha visto. Por ello se crea un conjunto por ni
 **2. Ocho canales.** Son ocho micrófonos grabando el mismo sonido. Incluirlos todos multiplica las
 columnas sin aportar mucha información nueva. Se utiliza un solo canal, el primero.
 
-**3. Grabaciones consecutivas.** Cada grabación es un fragmento de 10 s de una sesión más larga.
-Si los números de fichero siguen el orden de grabación, dos fragmentos seguidos pueden parecerse
-mucho, y un reparto al azar los colocaría a ambos lados de la división. Queda pendiente de
-comprobar.
+**3. Grabaciones consecutivas.** El artículo de MIMII indica que se grabaron segmentos de 10 s y
+que cada máquina se grabó en una sesión separada, pero no aclara si los segmentos son tramos
+seguidos de una misma grabación. Si los números de fichero siguen el orden de grabación, dos
+grabaciones consecutivas podrían parecerse mucho, y un reparto al azar las colocaría a ambos lados
+de la división. Por precaución, conviene comprobarlo antes de repartir.
 """)
 with tab_d:
     st.markdown("""
@@ -240,17 +241,29 @@ oye acelerar, sin saber nada de motores.
 Con el reparto 70/15/15 quedan unas 45 en validación y otras 45 en la prueba final. Con tan
 pocas, los umbrales y las tasas de detección varían mucho de una ejecución a otra.
 
-**4. Las secciones son distintas entre sí.** Cada sección tiene su propio cambio de condición y,
-en MIMII-DUE, su propio nivel de ruido (−9 o −12 dB). Juntarlas es razonable porque todas tienen
-la misma proporción de anómalas, pero deben repartirse por igual entre entrenamiento, validación
-y prueba.
+**4. Las secciones son distintas entre sí y tienen ruido distinto.** Cada sección tiene su propio
+cambio de condición y, en MIMII-DUE, su propio nivel de ruido de fábrica, fijado por los autores.
+En la válvula: sección 00, −9 dB en source y −12 dB en target; sección 01, −12 dB; sección 02,
+−9 dB (−12 dB es más ruidoso: el ruido tapa más la máquina).
 
-**5. Las secciones 03 a 05 de MIMII-DUE no tienen etiquetas** en la prueba. Solo servirían para
-entrenar un modelo no supervisado.
+Al juntar las tres secciones, unas filas son más ruidosas que otras, y el ruido modifica las
+características (intensidad, bandas, etc.). Si una sección quedara casi entera en entrenamiento y
+otra en prueba, el modelo se evaluaría con un nivel de ruido que apenas ha visto. Juntarlas es
+razonable porque todas tienen la misma proporción de anómalas, pero deben repartirse por igual
+entre entrenamiento, validación y prueba. En la sección 00, además, source y target tienen ruido
+distinto: el dominio también se refleja en el ruido, lo que refuerza la necesidad de impedir que
+el modelo se apoye en el dominio.
+
+**5. Las secciones 03 a 05 de MIMII-DUE no tienen etiquetas.** MIMII-DUE tiene seis secciones por
+máquina repartidas en dos zip: `dev_data_<máquina>.zip` (secciones 00 a 02, con entrenamiento y
+prueba etiquetados, el que se utiliza) y `eval_data_<máquina>_train.zip` (secciones 03 a 05, solo
+entrenamiento y solo normales). La prueba de las secciones 03 a 05 se empleó para puntuar a los
+participantes del reto y no se publicó con etiquetas en esta ficha. Sin anómalas etiquetadas no
+sirven para el test supervisado; solo podrían usarse para entrenar un modelo de una clase.
 
 **6. Los metadatos pueden filtrar la etiqueta.** Si el dominio, la sección o los atributos se
 incluyen como columnas, el modelo los usará directamente para deducir la etiqueta. Deben quedar
-fuera, del mismo modo que el Timestamp o el puerto en el CSE-CIC-IDS2018.
+fuera: describen cómo y dónde se grabó cada fichero, no el estado de la máquina.
 """)
 
 # --------------------------------------------------------------------------- gráfico antes/después
@@ -263,7 +276,8 @@ if dcase is not None:
                          index=maqs.index("valve") if "valve" in maqs else 0)
     d = dcase[(dcase["dataset"] == ds_g) & (dcase["machine_type"] == maq_g)]
     partes = []
-    for vista, sub in (("Solo prueba oficial", d[d["split"] == "test"]), ("Todo junto", d)):
+    for vista, sub in (("Solo prueba oficial (A1)", d[d["split"] == "test"]),
+                       ("Entrenamiento + prueba juntos (A2)", d)):
         g = sub.groupby(["domain", "label"])["n"].sum().reset_index()
         g["Vista"] = vista
         partes.append(g)
@@ -274,12 +288,19 @@ if dcase is not None:
     st.altair_chart(alt.Chart(g).mark_bar().encode(
         x=alt.X("pct:Q", stack="normalize", axis=alt.Axis(format="%"), title=None),
         y=alt.Y("Dominio:N", title=None),
-        row=alt.Row("Vista:N", title=None, sort=["Solo prueba oficial", "Todo junto"]),
+        row=alt.Row("Vista:N", title=None, sort=["Solo prueba oficial (A1)",
+                                                 "Entrenamiento + prueba juntos (A2)"]),
         color=alt.Color("Clase:N", scale=COLOR_CLASE),
         order=alt.Order("Clase:N", sort="descending"),
         tooltip=["Vista", "Dominio", "Clase", alt.Tooltip("n:Q", title="Grabaciones"),
                  alt.Tooltip("pct:Q", format=".1%", title="Proporción")],
     ).properties(height=90, width=600))
+    st.markdown("""
+**Cómo leer el gráfico.** La fila superior usa solo la prueba oficial (opción A1): source y target
+tienen la misma proporción de anómalas, por lo que el dominio no aporta ninguna pista. La fila
+inferior junta entrenamiento y prueba (opción A2): como el entrenamiento son casi todo grabaciones
+normales de source, el dominio source queda con muy pocas anómalas y el target con casi la mitad.
+""")
     st.caption(f"Fuente: {origen_dcase}.")
 else:
     st.info("No hay recuentos de MIMII-DUE ni de MIMII-DG en la carpeta data.")
@@ -381,8 +402,6 @@ st.markdown("""
 st.subheader("Pendiente")
 st.markdown("""
 - Calcular las características de MIMII válvula a 0 dB (`audio_features_mimii.csv`).
-- Confirmar en `dcase_by_group.csv` el número exacto de grabaciones de entrenamiento de MIMII-DUE
-  válvula.
 - Revisar las columnas de los CSV de atributos de MIMII-DG y si incluyen la prueba.
 - Comprobar si las grabaciones consecutivas de MIMII se parecen.
 - Decidir si el modelo cuántico final será de una clase (entrenado solo con normales) y, por

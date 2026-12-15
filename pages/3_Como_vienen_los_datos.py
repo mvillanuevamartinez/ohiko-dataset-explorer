@@ -252,15 +252,18 @@ def grafico_partes(ds):
     g = d.groupby(["split", "domain", "label"])["n"].sum().reset_index()
     g["Parte"] = g["split"].str.capitalize() + " " + g["domain"]
     g["Clase"] = g["label"].map({"normal": "Normal", "anomaly": "Anómala"})
-    graf = alt.Chart(g).mark_bar().encode(
+    base = alt.Chart(g).encode(
         x=alt.X("Parte:N", sort=["Train source", "Train target", "Test source", "Test target"],
-                title=None),
+                title=None, axis=alt.Axis(labelAngle=0)),
         xOffset="Clase:N",
         y=alt.Y("n:Q", title="Grabaciones"),
-        color=alt.Color("Clase:N", scale=COLOR_CLASE),
         tooltip=["Parte", "Clase", alt.Tooltip("n:Q", title="Grabaciones")],
-    ).properties(height=320)
-    st.altair_chart(graf)
+    )
+    barras = base.mark_bar().encode(color=alt.Color("Clase:N", scale=COLOR_CLASE))
+    etiquetas = base.mark_text(dy=-6, fontSize=12).encode(text=alt.Text("n:Q", format=",d"))
+    st.altair_chart((barras + etiquetas).properties(height=320))
+    st.caption("El número sobre cada barra indica las grabaciones de esa parte. Algunas barras "
+               "son tan pequeñas que solo se aprecia su número.")
 
 
 # --------------------------------------------------------------------------- detalle
@@ -275,7 +278,7 @@ cada combinación de nivel de ruido y tipo de máquina, con un total de 100 GB. 
 una máquina a un nivel de ruido basta con un único zip.
 
 **Contenido de cada zip.** Cada zip reúne todas las grabaciones de una máquina a un nivel de
-ruido: las de sus cuatro unidades (ID) y, para cada una, las normales y las anómalas. Por ejemplo,
+ruido: las de sus cuatro máquinas individuales (ID) y, para cada una, las normales y las anómalas. Por ejemplo,
 `0_dB_valve.zip` contiene las 4.170 grabaciones de válvula a 0 dB.
 
 Cada fichero de Zenodo incluye un código MD5, que actúa como huella del fichero y permite
@@ -298,8 +301,10 @@ comprobar que la descarga se ha completado sin errores.
     ├── id_04/ …
     └── id_06/ …""", language=None)
     st.markdown("""
-- **ID:** cada ID corresponde a una unidad concreta de la máquina. Hitachi grabó siete por tipo,
-  pero en Zenodo solo se publican cuatro (00, 02, 04 y 06).
+- **ID:** cada ID corresponde a una máquina individual distinta del mismo tipo (por ejemplo,
+  cuatro válvulas físicas diferentes), que puede ser además de un modelo de producto distinto.
+  Todas cumplen la misma función, pero suenan de forma algo diferente. Hitachi grabó siete por
+  tipo, pero en Zenodo solo se publican cuatro (00, 02, 04 y 06).
 - **Etiqueta:** la indica la carpeta (`normal` o `abnormal`). El nombre del fichero es solo un
   número correlativo.
 - **Nivel de ruido:** figura en el nombre del zip, no dentro de él.
@@ -314,7 +319,7 @@ niveles corresponden a **las mismas grabaciones** con distinta cantidad de ruido
 54.057 ficheros, pero solo 18.019 grabaciones distintas.
 """)
 
-    st.subheader("Reparto de las grabaciones")
+    st.subheader(f"Reparto de las grabaciones ({maquina})")
     if mimii is not None and maquina in set(mimii["machine_type"]):
         m = mimii[(mimii["machine_type"] == maquina)
                   & (mimii["snr_db"] == mimii["snr_db"].iloc[0])]
@@ -322,10 +327,11 @@ niveles corresponden a **las mismas grabaciones** con distinta cantidad de ruido
                        var_name="label", value_name="n")
         larga["Clase"] = larga["label"].map({"normal": "Normal", "abnormal": "Anómala"})
         st.altair_chart(alt.Chart(larga).mark_bar().encode(
-            x=alt.X("machine_id:N", title="ID"),
+            x=alt.X("machine_id:N", title="ID", axis=alt.Axis(labelAngle=0)),
             y=alt.Y("n:Q", title="Grabaciones"),
             color=alt.Color("Clase:N", scale=COLOR_CLASE),
-            tooltip=["machine_id", "Clase", "n"],
+            tooltip=[alt.Tooltip("machine_id:N", title="ID"), "Clase",
+                     alt.Tooltip("n:Q", title="Grabaciones")],
         ).properties(height=300))
         tabla = m[["machine_id", "wav_total", "normal", "abnormal"]].copy()
         tabla.loc[len(tabla)] = ["Total", tabla["wav_total"].sum(), tabla["normal"].sum(),
@@ -367,9 +373,15 @@ OE3 del proyecto.
 
 **Sección.** Cada tipo de máquina se divide en secciones. Una sección es un experimento con la
 misma máquina en el que se modifica una sola condición; cada sección tiene su parte source
-(condición de partida) y su parte target (condición modificada). Es comparable a las ventanas del
-CSE-CIC-IDS2018: cada ventana era un día y un ataque distintos dentro del mismo conjunto, y cada
-sección es un cambio de condición distinto dentro de la misma máquina.
+(condición de partida) y su parte target (condición modificada). Las secciones son, por tanto,
+varios experimentos independientes con la misma máquina, cada uno con su propio cambio de
+condición, reunidos en un mismo conjunto de datos.
+
+**Para qué sirve el entrenamiento target.** El entrenamiento oficial incluye unas pocas
+grabaciones normales de la condición target (3 por sección en MIMII-DUE). No bastan para aprender
+la condición nueva desde cero, pero sí para adaptar un modelo entrenado con source: recalibrar su
+umbral de alarma o ajustarlo ligeramente para que no confunda «condición distinta» con «avería».
+Por eso a esta tarea se la denomina adaptación de dominio con pocos ejemplos (*few-shot*).
 
 Las secciones suenan distinto entre sí, incluso en su parte source. Por ello, cualquier reparto
 posterior de los datos (entrenamiento, validación y prueba) debe incluir las tres secciones en la
@@ -403,6 +415,18 @@ Ficha de Zenodo [4740355](https://zenodo.org/records/4740355), 9,4 GB, con dos z
   esta ficha, por lo que no sirve para un análisis supervisado.
 """)
     st.subheader("Organización de los ficheros")
+    st.markdown("""
+La información se reparte en cuatro niveles, y cada uno indica algo distinto:
+
+1. **Nombre del zip** (`dev_data_valve.zip`): el conjunto del reto (`dev` o `eval`) y la máquina.
+   `dev` y `eval` no equivalen a source/target ni a entrenamiento/prueba; solo indican qué
+   secciones contiene el zip.
+2. **Carpeta de la máquina** (`valve/`): repite la máquina. Es la forma en que los autores
+   empaquetaron los datos, para que al descomprimir varios zips cada máquina quede en su carpeta.
+3. **Carpeta de la parte** (`train`, `source_test`, `target_test`): aquí aparece por primera vez
+   la división en entrenamiento y prueba y en source y target.
+4. **Nombre del fichero**: repite y completa toda la información de la grabación.
+""")
     st.code(f"""dev_data_{maquina}.zip
 └── {maquina}/
     ├── train/         solo normales, source y target
@@ -421,7 +445,7 @@ Ficha de Zenodo [4740355](https://zenodo.org/records/4740355), 9,4 GB, con dos z
     st.markdown("MIMII-DUE no incluye ficheros CSV de atributos: los atributos solo aparecen en "
                 "el nombre de los ficheros de entrenamiento.")
 
-    st.subheader("Reparto de las grabaciones")
+    st.subheader(f"Reparto de las grabaciones ({maquina})")
     t = tabla_partes("MIMII-DUE")
     if t is not None:
         grafico_partes("MIMII-DUE")
@@ -439,9 +463,22 @@ Ficha de Zenodo [4740355](https://zenodo.org/records/4740355), 9,4 GB, con dos z
         st.warning(f"No hay recuentos de {maquina} en MIMII-DUE.")
 
 with tab_dg:
-    st.markdown("Los conceptos de source, target y sección son los mismos que en MIMII-DUE "
-                "(ver la pestaña anterior). En MIMII-DG, cada sección corresponde a un tipo de "
-                "cambio de condición distinto.")
+    st.markdown("""
+Los conceptos de source, target y sección son los mismos que en MIMII-DUE (ver la pestaña
+anterior). Las diferencias son las siguientes:
+""")
+    st.dataframe(pd.DataFrame({
+        "": ["Objetivo", "Entrenamiento target por sección", "Organización de la prueba",
+             "Atributos", "Ruido en la válvula", "Prueba por dominio y sección"],
+        "MIMII-DUE": ["Adaptarse a la condición nueva con pocos ejemplos", "3 grabaciones",
+                      "Carpetas source_test y target_test separadas",
+                      "Solo en el nombre de los ficheros de entrenamiento", "−9 a −12 dB",
+                      "100 normales + 100 anómalas"],
+        "MIMII-DG": ["Generalizar: funcionar en ambas condiciones sin adaptar el modelo",
+                     "10 grabaciones", "Una sola carpeta test; el dominio solo figura en el nombre",
+                     "Además, un CSV de atributos por sección", "0 dB",
+                     "50 normales + 50 anómalas"],
+    }), hide_index=True)
     if maquina == "valve":
         st.dataframe(pd.DataFrame({
             "Sección": ["00", "01", "02"],
@@ -484,7 +521,7 @@ la avería. No deben utilizarse como variables del modelo.
     st.caption("Pendiente de confirmar si los CSV de atributos incluyen también las grabaciones "
                "de prueba.")
 
-    st.subheader("Reparto de las grabaciones")
+    st.subheader(f"Reparto de las grabaciones ({maquina})")
     t = tabla_partes("MIMII-DG")
     if t is not None:
         grafico_partes("MIMII-DG")
@@ -525,6 +562,20 @@ with tab_cmp:
             comp.loc[5, col] = fmt(tot)
             comp.loc[6, col] = pct(100 * an / tot) if tot else ""
     st.dataframe(comp, hide_index=True)
+
+    st.subheader("Qué indica cada nivel de los ficheros")
+    st.dataframe(pd.DataFrame({
+        "Conjunto": ["MIMII", "MIMII-DUE", "MIMII-DG"],
+        "Nombre del zip": ["Nivel de ruido y máquina (0_dB_valve.zip)",
+                           "Conjunto del reto y máquina (dev_data_valve.zip)",
+                           "Máquina (valve.zip)"],
+        "Carpetas dentro del zip": ["Máquina › ID › normal / abnormal",
+                                    "Máquina › train / source_test / target_test",
+                                    "Máquina › train / test, y CSV de atributos"],
+        "Nombre del fichero": ["Solo un número correlativo",
+                               "Sección, dominio, partición, etiqueta y número",
+                               "Sección, dominio, partición, etiqueta y número"],
+    }), hide_index=True)
 
 st.divider()
 st.caption("Fuentes: fichas de Zenodo de MIMII (3384388), MIMII-DUE (4740355) y MIMII-DG "
