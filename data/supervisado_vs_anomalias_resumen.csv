@@ -1,4 +1,16 @@
 dataset,maquina,experimento,tipo,modelo,auroc,auprc,prevalencia,auroc_source,auroc_target,auroc_std
+MIMII,valve,anomalias_conocidas,supervisado,HistGradientBoosting,0.9993,0.9954,0.1151,,,0.0005
+MIMII,valve,anomalias_conocidas,supervisado,Random Forest,0.9987,0.9921,0.1151,,,0.0004
+MIMII,valve,anomalias_conocidas,supervisado,Regresión logística,0.9957,0.9754,0.1151,,,0.0013
+MIMII,valve,anomalias_conocidas,una_clase,Isolation Forest,0.8682,0.4667,0.1151,,,0.0163
+MIMII,valve,anomalias_conocidas,una_clase,LOF,0.9243,0.7012,0.1151,,,0.0064
+MIMII,valve,anomalias_conocidas,una_clase,One-Class SVM,0.9002,0.6555,0.1151,,,0.0143
+MIMII,valve,anomalias_no_vistas,supervisado,HistGradientBoosting,0.9061,0.8555,0.3051,,,0.1090
+MIMII,valve,anomalias_no_vistas,supervisado,Random Forest,0.9550,0.9112,0.3051,,,0.0644
+MIMII,valve,anomalias_no_vistas,supervisado,Regresión logística,0.8101,0.6687,0.3051,,,0.0585
+MIMII,valve,anomalias_no_vistas,una_clase,Isolation Forest,0.8351,0.6921,0.3051,,,0.1779
+MIMII,valve,anomalias_no_vistas,una_clase,LOF,0.9356,0.8669,0.3051,,,0.0747
+MIMII,valve,anomalias_no_vistas,una_clase,One-Class SVM,0.8995,0.8126,0.3051,,,0.1411
 MIMII-DG,valve,anomalias_conocidas,supervisado,HistGradientBoosting,0.9598,0.8456,0.0833,0.9415,0.9795,0.0124
 MIMII-DG,valve,anomalias_conocidas,supervisado,Random Forest,0.9464,0.7591,0.0833,0.9384,0.9607,0.0110
 MIMII-DG,valve,anomalias_conocidas,supervisado,Regresión logística,0.8495,0.3748,0.0833,0.8320,0.8933,0.0037

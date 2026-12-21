@@ -1,0 +1,391 @@
+dataset,maquina,experimento,grupo_retenido,tipo,modelo,semilla,n_entrenamiento,n_anomalas_entrenamiento,auroc,auprc,prevalencia,n_eval,n_anomalas_eval,auroc_source,auroc_target
+MIMII,valve,anomalias_conocidas,todos,supervisado,Regresión logística,0,2919,335,0.9972,0.9809,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,supervisado,Random Forest,0,2919,335,0.9991,0.9938,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,supervisado,HistGradientBoosting,0,2919,335,0.9997,0.9980,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,una_clase,Isolation Forest,0,2584,0,0.8799,0.4441,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,una_clase,One-Class SVM,0,2584,0,0.9133,0.6488,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,una_clase,LOF,0,2584,0,0.9258,0.6935,0.1151,1251,144,,
+MIMII,valve,anomalias_no_vistas,id_00,supervisado,Regresión logística,0,3754,360,0.7398,0.4663,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,supervisado,Random Forest,0,3754,360,0.9996,0.9989,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,supervisado,HistGradientBoosting,0,3754,360,0.9936,0.9688,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,una_clase,Isolation Forest,0,3394,0,0.9415,0.8245,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,una_clase,One-Class SVM,0,3394,0,0.9983,0.9958,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,una_clase,LOF,0,3394,0,0.9931,0.9847,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_02,supervisado,Regresión logística,0,3838,359,0.8126,0.7589,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,supervisado,Random Forest,0,3838,359,0.9999,0.9999,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,supervisado,HistGradientBoosting,0,3838,359,0.9999,0.9999,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,una_clase,Isolation Forest,0,3479,0,0.9399,0.8762,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,una_clase,One-Class SVM,0,3479,0,0.9920,0.9788,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,una_clase,LOF,0,3479,0,0.9845,0.9676,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_04,supervisado,Regresión logística,0,3750,359,0.8242,0.7199,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,supervisado,Random Forest,0,3750,359,0.9623,0.9312,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,supervisado,HistGradientBoosting,0,3750,359,0.9285,0.8444,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,una_clase,Isolation Forest,0,3391,0,0.9127,0.7082,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,una_clase,One-Class SVM,0,3391,0,0.9360,0.7677,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,una_clase,LOF,0,3391,0,0.9483,0.8440,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_06,supervisado,Regresión logística,0,3752,359,0.8797,0.7256,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,supervisado,Random Forest,0,3752,359,0.8492,0.7043,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,supervisado,HistGradientBoosting,0,3752,359,0.7212,0.6053,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,una_clase,Isolation Forest,0,3393,0,0.5332,0.3246,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,una_clase,One-Class SVM,0,3393,0,0.6708,0.4983,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,una_clase,LOF,0,3393,0,0.8192,0.6788,0.2871,418,120,,
+MIMII,valve,anomalias_conocidas,todos,supervisado,Regresión logística,1,2919,335,0.9958,0.9754,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,supervisado,Random Forest,1,2919,335,0.9983,0.9899,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,supervisado,HistGradientBoosting,1,2919,335,0.9986,0.9917,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,una_clase,Isolation Forest,1,2584,0,0.8770,0.5139,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,una_clase,One-Class SVM,1,2584,0,0.9013,0.6918,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,una_clase,LOF,1,2584,0,0.9179,0.7195,0.1151,1251,144,,
+MIMII,valve,anomalias_no_vistas,id_00,supervisado,Regresión logística,1,3754,360,0.7514,0.4772,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,supervisado,Random Forest,1,3754,360,0.9995,0.9988,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,supervisado,HistGradientBoosting,1,3754,360,0.9958,0.9821,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,una_clase,Isolation Forest,1,3394,0,0.9735,0.9300,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,una_clase,One-Class SVM,1,3394,0,0.9955,0.9855,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,una_clase,LOF,1,3394,0,0.9937,0.9834,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_02,supervisado,Regresión logística,1,3838,359,0.7963,0.7459,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,supervisado,Random Forest,1,3838,359,1.0000,0.9999,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,supervisado,HistGradientBoosting,1,3838,359,1.0000,0.9999,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,una_clase,Isolation Forest,1,3479,0,0.9386,0.8543,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,una_clase,One-Class SVM,1,3479,0,0.9958,0.9921,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,una_clase,LOF,1,3479,0,0.9890,0.9774,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_04,supervisado,Regresión logística,1,3750,359,0.8146,0.7076,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,supervisado,Random Forest,1,3750,359,0.9653,0.9100,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,supervisado,HistGradientBoosting,1,3750,359,0.8472,0.7463,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,una_clase,Isolation Forest,1,3391,0,0.9034,0.7109,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,una_clase,One-Class SVM,1,3391,0,0.9395,0.7629,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,una_clase,LOF,1,3391,0,0.9374,0.7894,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_06,supervisado,Regresión logística,1,3752,359,0.8924,0.7901,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,supervisado,Random Forest,1,3752,359,0.8564,0.7183,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,supervisado,HistGradientBoosting,1,3752,359,0.6976,0.6043,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,una_clase,Isolation Forest,1,3393,0,0.5156,0.3014,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,una_clase,One-Class SVM,1,3393,0,0.6513,0.4617,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,una_clase,LOF,1,3393,0,0.8090,0.6645,0.2871,418,120,,
+MIMII,valve,anomalias_conocidas,todos,supervisado,Regresión logística,2,2919,335,0.9948,0.9653,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,supervisado,Random Forest,2,2919,335,0.9984,0.9903,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,supervisado,HistGradientBoosting,2,2919,335,0.9990,0.9939,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,una_clase,Isolation Forest,2,2584,0,0.8566,0.4522,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,una_clase,One-Class SVM,2,2584,0,0.8804,0.6147,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,una_clase,LOF,2,2584,0,0.9179,0.7051,0.1151,1251,144,,
+MIMII,valve,anomalias_no_vistas,id_00,supervisado,Regresión logística,2,3754,360,0.7052,0.4158,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,supervisado,Random Forest,2,3754,360,0.9997,0.9993,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,supervisado,HistGradientBoosting,2,3754,360,0.9975,0.9924,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,una_clase,Isolation Forest,2,3394,0,0.9653,0.8846,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,una_clase,One-Class SVM,2,3394,0,0.9960,0.9706,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,una_clase,LOF,2,3394,0,0.9923,0.9790,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_02,supervisado,Regresión logística,2,3838,359,0.8378,0.8084,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,supervisado,Random Forest,2,3838,359,1.0000,1.0000,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,supervisado,HistGradientBoosting,2,3838,359,1.0000,1.0000,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,una_clase,Isolation Forest,2,3479,0,0.9511,0.8800,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,una_clase,One-Class SVM,2,3479,0,0.9922,0.9789,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,una_clase,LOF,2,3479,0,0.9933,0.9875,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_04,supervisado,Regresión logística,2,3750,359,0.8010,0.6959,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,supervisado,Random Forest,2,3750,359,0.9675,0.9329,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,supervisado,HistGradientBoosting,2,3750,359,0.8367,0.7728,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,una_clase,Isolation Forest,2,3391,0,0.9021,0.7231,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,una_clase,One-Class SVM,2,3391,0,0.9401,0.7897,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,una_clase,LOF,2,3391,0,0.9386,0.8412,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_06,supervisado,Regresión logística,2,3752,359,0.8755,0.7299,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,supervisado,Random Forest,2,3752,359,0.8475,0.6936,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,supervisado,HistGradientBoosting,2,3752,359,0.7477,0.6313,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,una_clase,Isolation Forest,2,3393,0,0.5169,0.2901,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,una_clase,One-Class SVM,2,3393,0,0.6478,0.4519,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,una_clase,LOF,2,3393,0,0.7887,0.6262,0.2871,418,120,,
+MIMII,valve,anomalias_conocidas,todos,supervisado,Regresión logística,3,2919,335,0.9967,0.9765,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,supervisado,Random Forest,3,2919,335,0.9992,0.9947,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,supervisado,HistGradientBoosting,3,2919,335,0.9995,0.9967,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,una_clase,Isolation Forest,3,2584,0,0.8454,0.4027,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,una_clase,One-Class SVM,3,2584,0,0.9141,0.6455,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,una_clase,LOF,3,2584,0,0.9329,0.6761,0.1151,1251,144,,
+MIMII,valve,anomalias_no_vistas,id_00,supervisado,Regresión logística,3,3754,360,0.7305,0.4303,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,supervisado,Random Forest,3,3754,360,0.9999,0.9998,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,supervisado,HistGradientBoosting,3,3754,360,0.9948,0.9835,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,una_clase,Isolation Forest,3,3394,0,0.9574,0.8645,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,una_clase,One-Class SVM,3,3394,0,0.9943,0.9577,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,una_clase,LOF,3,3394,0,0.9871,0.9445,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_02,supervisado,Regresión logística,3,3838,359,0.8263,0.7850,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,supervisado,Random Forest,3,3838,359,1.0000,1.0000,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,supervisado,HistGradientBoosting,3,3838,359,1.0000,1.0000,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,una_clase,Isolation Forest,3,3479,0,0.9232,0.8031,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,una_clase,One-Class SVM,3,3479,0,0.9931,0.9818,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,una_clase,LOF,3,3479,0,0.9913,0.9812,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_04,supervisado,Regresión logística,3,3750,359,0.8008,0.6747,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,supervisado,Random Forest,3,3750,359,0.9803,0.9533,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,supervisado,HistGradientBoosting,3,3750,359,0.9107,0.8566,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,una_clase,Isolation Forest,3,3391,0,0.8870,0.7194,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,una_clase,One-Class SVM,3,3391,0,0.9466,0.8313,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,una_clase,LOF,3,3391,0,0.9545,0.8882,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_06,supervisado,Regresión logística,3,3752,359,0.8994,0.8121,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,supervisado,Random Forest,3,3752,359,0.8668,0.7397,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,supervisado,HistGradientBoosting,3,3752,359,0.7690,0.6610,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,una_clase,Isolation Forest,3,3393,0,0.5579,0.3388,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,una_clase,One-Class SVM,3,3393,0,0.6857,0.5133,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,una_clase,LOF,3,3393,0,0.8306,0.6993,0.2871,418,120,,
+MIMII,valve,anomalias_conocidas,todos,supervisado,Regresión logística,4,2919,335,0.9940,0.9786,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,supervisado,Random Forest,4,2919,335,0.9987,0.9916,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,supervisado,HistGradientBoosting,4,2919,335,0.9995,0.9966,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,una_clase,Isolation Forest,4,2584,0,0.8821,0.5204,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,una_clase,One-Class SVM,4,2584,0,0.8921,0.6765,0.1151,1251,144,,
+MIMII,valve,anomalias_conocidas,todos,una_clase,LOF,4,2584,0,0.9268,0.7117,0.1151,1251,144,,
+MIMII,valve,anomalias_no_vistas,id_00,supervisado,Regresión logística,4,3754,360,0.7238,0.4299,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,supervisado,Random Forest,4,3754,360,1.0000,1.0000,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,supervisado,HistGradientBoosting,4,3754,360,0.9949,0.9781,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,una_clase,Isolation Forest,4,3394,0,0.9653,0.8832,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,una_clase,One-Class SVM,4,3394,0,0.9971,0.9929,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_00,una_clase,LOF,4,3394,0,0.9924,0.9807,0.2861,416,119,,
+MIMII,valve,anomalias_no_vistas,id_02,supervisado,Regresión logística,4,3838,359,0.7898,0.7394,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,supervisado,Random Forest,4,3838,359,1.0000,1.0000,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,supervisado,HistGradientBoosting,4,3838,359,0.9998,0.9997,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,una_clase,Isolation Forest,4,3479,0,0.9511,0.8636,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,una_clase,One-Class SVM,4,3479,0,0.9962,0.9931,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_02,una_clase,LOF,4,3479,0,0.9941,0.9893,0.3614,332,120,,
+MIMII,valve,anomalias_no_vistas,id_04,supervisado,Regresión logística,4,3750,359,0.8137,0.6989,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,supervisado,Random Forest,4,3750,359,0.9805,0.9556,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,supervisado,HistGradientBoosting,4,3750,359,0.8862,0.8211,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,una_clase,Isolation Forest,4,3391,0,0.9012,0.7332,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,una_clase,One-Class SVM,4,3391,0,0.9538,0.8641,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_04,una_clase,LOF,4,3391,0,0.9504,0.8609,0.2857,420,120,,
+MIMII,valve,anomalias_no_vistas,id_06,supervisado,Regresión logística,4,3752,359,0.8873,0.7631,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,supervisado,Random Forest,4,3752,359,0.8256,0.6886,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,supervisado,HistGradientBoosting,4,3752,359,0.8015,0.6628,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,una_clase,Isolation Forest,4,3393,0,0.5659,0.3275,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,una_clase,One-Class SVM,4,3393,0,0.6669,0.4834,0.2871,418,120,,
+MIMII,valve,anomalias_no_vistas,id_06,una_clase,LOF,4,3393,0,0.8246,0.6710,0.2871,418,120,,
+MIMII-DUE,valve,anomalias_conocidas,todos,supervisado,Regresión logística,0,2946,420,0.7894,0.4048,0.1425,1263,180,0.7834,0.7237
+MIMII-DUE,valve,anomalias_conocidas,todos,supervisado,Random Forest,0,2946,420,0.8998,0.6905,0.1425,1263,180,0.8680,0.8386
+MIMII-DUE,valve,anomalias_conocidas,todos,supervisado,HistGradientBoosting,0,2946,420,0.9363,0.8118,0.1425,1263,180,0.9106,0.9252
+MIMII-DUE,valve,anomalias_conocidas,todos,una_clase,Isolation Forest,0,2526,0,0.5483,0.1770,0.1425,1263,180,0.5197,0.5110
+MIMII-DUE,valve,anomalias_conocidas,todos,una_clase,One-Class SVM,0,2526,0,0.5268,0.1723,0.1425,1263,180,0.5289,0.5128
+MIMII-DUE,valve,anomalias_conocidas,todos,una_clase,LOF,0,2526,0,0.6513,0.2261,0.1425,1263,180,0.6150,0.4821
+MIMII-DUE,valve,anomalias_no_vistas,section_00,supervisado,Regresión logística,0,3648,400,0.7508,0.5411,0.3565,561,200,0.6935,0.9526
+MIMII-DUE,valve,anomalias_no_vistas,section_00,supervisado,Random Forest,0,3648,400,0.7240,0.5656,0.3565,561,200,0.7012,0.7185
+MIMII-DUE,valve,anomalias_no_vistas,section_00,supervisado,HistGradientBoosting,0,3648,400,0.6963,0.5681,0.3565,561,200,0.6752,0.7442
+MIMII-DUE,valve,anomalias_no_vistas,section_00,una_clase,Isolation Forest,0,3248,0,0.4302,0.3317,0.3565,561,200,0.4611,0.4510
+MIMII-DUE,valve,anomalias_no_vistas,section_00,una_clase,One-Class SVM,0,3248,0,0.5064,0.3533,0.3565,561,200,0.5317,0.5281
+MIMII-DUE,valve,anomalias_no_vistas,section_00,una_clase,LOF,0,3248,0,0.5645,0.3897,0.3565,561,200,0.5392,0.5129
+MIMII-DUE,valve,anomalias_no_vistas,section_01,supervisado,Regresión logística,0,3648,400,0.8280,0.7341,0.3565,561,200,0.7299,0.9055
+MIMII-DUE,valve,anomalias_no_vistas,section_01,supervisado,Random Forest,0,3648,400,0.7041,0.5460,0.3565,561,200,0.5538,0.6458
+MIMII-DUE,valve,anomalias_no_vistas,section_01,supervisado,HistGradientBoosting,0,3648,400,0.7310,0.6948,0.3565,561,200,0.5348,0.8755
+MIMII-DUE,valve,anomalias_no_vistas,section_01,una_clase,Isolation Forest,0,3248,0,0.6073,0.4242,0.3565,561,200,0.5227,0.6458
+MIMII-DUE,valve,anomalias_no_vistas,section_01,una_clase,One-Class SVM,0,3248,0,0.5599,0.4203,0.3565,561,200,0.4874,0.6726
+MIMII-DUE,valve,anomalias_no_vistas,section_01,una_clase,LOF,0,3248,0,0.7119,0.5654,0.3565,561,200,0.5923,0.5819
+MIMII-DUE,valve,anomalias_no_vistas,section_02,supervisado,Regresión logística,0,3648,400,0.4689,0.4581,0.3565,561,200,0.7602,0.5129
+MIMII-DUE,valve,anomalias_no_vistas,section_02,supervisado,Random Forest,0,3648,400,0.6446,0.5846,0.3565,561,200,0.8350,0.6018
+MIMII-DUE,valve,anomalias_no_vistas,section_02,supervisado,HistGradientBoosting,0,3648,400,0.5969,0.5696,0.3565,561,200,0.8159,0.4352
+MIMII-DUE,valve,anomalias_no_vistas,section_02,una_clase,Isolation Forest,0,3248,0,0.6247,0.4612,0.3565,561,200,0.6537,0.4629
+MIMII-DUE,valve,anomalias_no_vistas,section_02,una_clase,One-Class SVM,0,3248,0,0.5985,0.4681,0.3565,561,200,0.6940,0.4974
+MIMII-DUE,valve,anomalias_no_vistas,section_02,una_clase,LOF,0,3248,0,0.6883,0.5136,0.3565,561,200,0.7444,0.3984
+MIMII-DUE,valve,anomalias_conocidas,todos,supervisado,Regresión logística,1,2946,420,0.8009,0.4563,0.1425,1263,180,0.7831,0.7321
+MIMII-DUE,valve,anomalias_conocidas,todos,supervisado,Random Forest,1,2946,420,0.9112,0.7389,0.1425,1263,180,0.8942,0.8574
+MIMII-DUE,valve,anomalias_conocidas,todos,supervisado,HistGradientBoosting,1,2946,420,0.9432,0.8095,0.1425,1263,180,0.9230,0.9182
+MIMII-DUE,valve,anomalias_conocidas,todos,una_clase,Isolation Forest,1,2526,0,0.5544,0.1597,0.1425,1263,180,0.5648,0.4833
+MIMII-DUE,valve,anomalias_conocidas,todos,una_clase,One-Class SVM,1,2526,0,0.5399,0.1690,0.1425,1263,180,0.5551,0.5159
+MIMII-DUE,valve,anomalias_conocidas,todos,una_clase,LOF,1,2526,0,0.6662,0.2447,0.1425,1263,180,0.6185,0.4824
+MIMII-DUE,valve,anomalias_no_vistas,section_00,supervisado,Regresión logística,1,3648,400,0.7698,0.5815,0.3565,561,200,0.7194,0.9003
+MIMII-DUE,valve,anomalias_no_vistas,section_00,supervisado,Random Forest,1,3648,400,0.7414,0.6133,0.3565,561,200,0.7215,0.7261
+MIMII-DUE,valve,anomalias_no_vistas,section_00,supervisado,HistGradientBoosting,1,3648,400,0.6812,0.5646,0.3565,561,200,0.6557,0.7323
+MIMII-DUE,valve,anomalias_no_vistas,section_00,una_clase,Isolation Forest,1,3248,0,0.4251,0.3288,0.3565,561,200,0.4625,0.3923
+MIMII-DUE,valve,anomalias_no_vistas,section_00,una_clase,One-Class SVM,1,3248,0,0.5124,0.3600,0.3565,561,200,0.5445,0.4948
+MIMII-DUE,valve,anomalias_no_vistas,section_00,una_clase,LOF,1,3248,0,0.5522,0.3876,0.3565,561,200,0.5317,0.4774
+MIMII-DUE,valve,anomalias_no_vistas,section_01,supervisado,Regresión logística,1,3648,400,0.8221,0.7274,0.3565,561,200,0.7263,0.8800
+MIMII-DUE,valve,anomalias_no_vistas,section_01,supervisado,Random Forest,1,3648,400,0.7353,0.6022,0.3565,561,200,0.6000,0.7005
+MIMII-DUE,valve,anomalias_no_vistas,section_01,supervisado,HistGradientBoosting,1,3648,400,0.7544,0.7316,0.3565,561,200,0.5622,0.9319
+MIMII-DUE,valve,anomalias_no_vistas,section_01,una_clase,Isolation Forest,1,3248,0,0.6373,0.4539,0.3565,561,200,0.5539,0.6632
+MIMII-DUE,valve,anomalias_no_vistas,section_01,una_clase,One-Class SVM,1,3248,0,0.5696,0.4300,0.3565,561,200,0.4931,0.6948
+MIMII-DUE,valve,anomalias_no_vistas,section_01,una_clase,LOF,1,3248,0,0.7193,0.5736,0.3565,561,200,0.6030,0.6026
+MIMII-DUE,valve,anomalias_no_vistas,section_02,supervisado,Regresión logística,1,3648,400,0.4857,0.4662,0.3565,561,200,0.7700,0.5403
+MIMII-DUE,valve,anomalias_no_vistas,section_02,supervisado,Random Forest,1,3648,400,0.6434,0.5921,0.3565,561,200,0.8460,0.5421
+MIMII-DUE,valve,anomalias_no_vistas,section_02,supervisado,HistGradientBoosting,1,3648,400,0.5867,0.5617,0.3565,561,200,0.8469,0.4413
+MIMII-DUE,valve,anomalias_no_vistas,section_02,una_clase,Isolation Forest,1,3248,0,0.6116,0.4350,0.3565,561,200,0.6414,0.4761
+MIMII-DUE,valve,anomalias_no_vistas,section_02,una_clase,One-Class SVM,1,3248,0,0.5868,0.4496,0.3565,561,200,0.6883,0.4487
+MIMII-DUE,valve,anomalias_no_vistas,section_02,una_clase,LOF,1,3248,0,0.6849,0.5033,0.3565,561,200,0.7374,0.3348
+MIMII-DUE,valve,anomalias_conocidas,todos,supervisado,Regresión logística,2,2946,420,0.8028,0.4326,0.1425,1263,180,0.7750,0.7412
+MIMII-DUE,valve,anomalias_conocidas,todos,supervisado,Random Forest,2,2946,420,0.9004,0.6970,0.1425,1263,180,0.8700,0.8373
+MIMII-DUE,valve,anomalias_conocidas,todos,supervisado,HistGradientBoosting,2,2946,420,0.9398,0.8260,0.1425,1263,180,0.9126,0.9363
+MIMII-DUE,valve,anomalias_conocidas,todos,una_clase,Isolation Forest,2,2526,0,0.5622,0.1703,0.1425,1263,180,0.5443,0.5141
+MIMII-DUE,valve,anomalias_conocidas,todos,una_clase,One-Class SVM,2,2526,0,0.5648,0.1855,0.1425,1263,180,0.5651,0.5778
+MIMII-DUE,valve,anomalias_conocidas,todos,una_clase,LOF,2,2526,0,0.6564,0.2206,0.1425,1263,180,0.6204,0.4829
+MIMII-DUE,valve,anomalias_no_vistas,section_00,supervisado,Regresión logística,2,3648,400,0.7493,0.5416,0.3565,561,200,0.6980,0.8900
+MIMII-DUE,valve,anomalias_no_vistas,section_00,supervisado,Random Forest,2,3648,400,0.6975,0.5539,0.3565,561,200,0.6760,0.7132
+MIMII-DUE,valve,anomalias_no_vistas,section_00,supervisado,HistGradientBoosting,2,3648,400,0.6980,0.5701,0.3565,561,200,0.6750,0.7771
+MIMII-DUE,valve,anomalias_no_vistas,section_00,una_clase,Isolation Forest,2,3248,0,0.4017,0.3103,0.3565,561,200,0.4345,0.3887
+MIMII-DUE,valve,anomalias_no_vistas,section_00,una_clase,One-Class SVM,2,3248,0,0.4842,0.3378,0.3565,561,200,0.5060,0.5506
+MIMII-DUE,valve,anomalias_no_vistas,section_00,una_clase,LOF,2,3248,0,0.5416,0.3819,0.3565,561,200,0.5091,0.5790
+MIMII-DUE,valve,anomalias_no_vistas,section_01,supervisado,Regresión logística,2,3648,400,0.8161,0.7307,0.3565,561,200,0.7195,0.8690
+MIMII-DUE,valve,anomalias_no_vistas,section_01,supervisado,Random Forest,2,3648,400,0.7151,0.5767,0.3565,561,200,0.5739,0.6990
+MIMII-DUE,valve,anomalias_no_vistas,section_01,supervisado,HistGradientBoosting,2,3648,400,0.7447,0.7081,0.3565,561,200,0.5563,0.8874
+MIMII-DUE,valve,anomalias_no_vistas,section_01,una_clase,Isolation Forest,2,3248,0,0.6087,0.4243,0.3565,561,200,0.5446,0.6287
+MIMII-DUE,valve,anomalias_no_vistas,section_01,una_clase,One-Class SVM,2,3248,0,0.5849,0.4434,0.3565,561,200,0.5087,0.7239
+MIMII-DUE,valve,anomalias_no_vistas,section_01,una_clase,LOF,2,3248,0,0.7013,0.5394,0.3565,561,200,0.5740,0.5700
+MIMII-DUE,valve,anomalias_no_vistas,section_02,supervisado,Regresión logística,2,3648,400,0.4829,0.4620,0.3565,561,200,0.7621,0.5606
+MIMII-DUE,valve,anomalias_no_vistas,section_02,supervisado,Random Forest,2,3648,400,0.6300,0.5752,0.3565,561,200,0.8197,0.5382
+MIMII-DUE,valve,anomalias_no_vistas,section_02,supervisado,HistGradientBoosting,2,3648,400,0.6424,0.5865,0.3565,561,200,0.8165,0.4771
+MIMII-DUE,valve,anomalias_no_vistas,section_02,una_clase,Isolation Forest,2,3248,0,0.6307,0.4549,0.3565,561,200,0.6625,0.4468
+MIMII-DUE,valve,anomalias_no_vistas,section_02,una_clase,One-Class SVM,2,3248,0,0.6212,0.4714,0.3565,561,200,0.7142,0.5058
+MIMII-DUE,valve,anomalias_no_vistas,section_02,una_clase,LOF,2,3248,0,0.7097,0.5494,0.3565,561,200,0.7538,0.3981
+MIMII-DUE,valve,anomalias_conocidas,todos,supervisado,Regresión logística,3,2946,420,0.7908,0.4432,0.1425,1263,180,0.7706,0.7263
+MIMII-DUE,valve,anomalias_conocidas,todos,supervisado,Random Forest,3,2946,420,0.9051,0.7119,0.1425,1263,180,0.8751,0.8396
+MIMII-DUE,valve,anomalias_conocidas,todos,supervisado,HistGradientBoosting,3,2946,420,0.9315,0.8237,0.1425,1263,180,0.8956,0.9410
+MIMII-DUE,valve,anomalias_conocidas,todos,una_clase,Isolation Forest,3,2526,0,0.5489,0.1648,0.1425,1263,180,0.5373,0.5152
+MIMII-DUE,valve,anomalias_conocidas,todos,una_clase,One-Class SVM,3,2526,0,0.5441,0.1824,0.1425,1263,180,0.5555,0.5600
+MIMII-DUE,valve,anomalias_conocidas,todos,una_clase,LOF,3,2526,0,0.6545,0.2177,0.1425,1263,180,0.6032,0.5047
+MIMII-DUE,valve,anomalias_no_vistas,section_00,supervisado,Regresión logística,3,3648,400,0.7621,0.5733,0.3565,561,200,0.7123,0.8800
+MIMII-DUE,valve,anomalias_no_vistas,section_00,supervisado,Random Forest,3,3648,400,0.7499,0.6151,0.3565,561,200,0.7290,0.7502
+MIMII-DUE,valve,anomalias_no_vistas,section_00,supervisado,HistGradientBoosting,3,3648,400,0.6918,0.5868,0.3565,561,200,0.6649,0.6916
+MIMII-DUE,valve,anomalias_no_vistas,section_00,una_clase,Isolation Forest,3,3248,0,0.4227,0.3324,0.3565,561,200,0.4514,0.4155
+MIMII-DUE,valve,anomalias_no_vistas,section_00,una_clase,One-Class SVM,3,3248,0,0.5156,0.3675,0.3565,561,200,0.5360,0.5929
+MIMII-DUE,valve,anomalias_no_vistas,section_00,una_clase,LOF,3,3248,0,0.5216,0.3669,0.3565,561,200,0.4962,0.4565
+MIMII-DUE,valve,anomalias_no_vistas,section_01,supervisado,Regresión logística,3,3648,400,0.8216,0.7210,0.3565,561,200,0.7279,0.8819
+MIMII-DUE,valve,anomalias_no_vistas,section_01,supervisado,Random Forest,3,3648,400,0.7245,0.5814,0.3565,561,200,0.5826,0.6923
+MIMII-DUE,valve,anomalias_no_vistas,section_01,supervisado,HistGradientBoosting,3,3648,400,0.7461,0.7051,0.3565,561,200,0.5607,0.8887
+MIMII-DUE,valve,anomalias_no_vistas,section_01,una_clase,Isolation Forest,3,3248,0,0.6100,0.4290,0.3565,561,200,0.5537,0.5797
+MIMII-DUE,valve,anomalias_no_vistas,section_01,una_clase,One-Class SVM,3,3248,0,0.5804,0.4388,0.3565,561,200,0.5039,0.6629
+MIMII-DUE,valve,anomalias_no_vistas,section_01,una_clase,LOF,3,3248,0,0.7114,0.5731,0.3565,561,200,0.5824,0.6445
+MIMII-DUE,valve,anomalias_no_vistas,section_02,supervisado,Regresión logística,3,3648,400,0.4836,0.4628,0.3565,561,200,0.7663,0.5997
+MIMII-DUE,valve,anomalias_no_vistas,section_02,supervisado,Random Forest,3,3648,400,0.6321,0.5854,0.3565,561,200,0.8237,0.5640
+MIMII-DUE,valve,anomalias_no_vistas,section_02,supervisado,HistGradientBoosting,3,3648,400,0.6365,0.5873,0.3565,561,200,0.8456,0.4435
+MIMII-DUE,valve,anomalias_no_vistas,section_02,una_clase,Isolation Forest,3,3248,0,0.6348,0.4561,0.3565,561,200,0.6498,0.4965
+MIMII-DUE,valve,anomalias_no_vistas,section_02,una_clase,One-Class SVM,3,3248,0,0.6108,0.4705,0.3565,561,200,0.7122,0.4571
+MIMII-DUE,valve,anomalias_no_vistas,section_02,una_clase,LOF,3,3248,0,0.7019,0.5275,0.3565,561,200,0.7465,0.3639
+MIMII-DUE,valve,anomalias_conocidas,todos,supervisado,Regresión logística,4,2946,420,0.7982,0.4102,0.1425,1263,180,0.8141,0.6501
+MIMII-DUE,valve,anomalias_conocidas,todos,supervisado,Random Forest,4,2946,420,0.9060,0.6853,0.1425,1263,180,0.8881,0.8090
+MIMII-DUE,valve,anomalias_conocidas,todos,supervisado,HistGradientBoosting,4,2946,420,0.9378,0.7968,0.1425,1263,180,0.9150,0.8925
+MIMII-DUE,valve,anomalias_conocidas,todos,una_clase,Isolation Forest,4,2526,0,0.5383,0.1639,0.1425,1263,180,0.5165,0.5066
+MIMII-DUE,valve,anomalias_conocidas,todos,una_clase,One-Class SVM,4,2526,0,0.5455,0.1711,0.1425,1263,180,0.5583,0.5950
+MIMII-DUE,valve,anomalias_conocidas,todos,una_clase,LOF,4,2526,0,0.6356,0.2129,0.1425,1263,180,0.5941,0.4968
+MIMII-DUE,valve,anomalias_no_vistas,section_00,supervisado,Regresión logística,4,3648,400,0.7541,0.5612,0.3565,561,200,0.6999,0.8852
+MIMII-DUE,valve,anomalias_no_vistas,section_00,supervisado,Random Forest,4,3648,400,0.7481,0.6201,0.3565,561,200,0.7317,0.7065
+MIMII-DUE,valve,anomalias_no_vistas,section_00,supervisado,HistGradientBoosting,4,3648,400,0.6982,0.5806,0.3565,561,200,0.6872,0.6787
+MIMII-DUE,valve,anomalias_no_vistas,section_00,una_clase,Isolation Forest,4,3248,0,0.4407,0.3359,0.3565,561,200,0.4743,0.4352
+MIMII-DUE,valve,anomalias_no_vistas,section_00,una_clase,One-Class SVM,4,3248,0,0.5259,0.3744,0.3565,561,200,0.5522,0.5529
+MIMII-DUE,valve,anomalias_no_vistas,section_00,una_clase,LOF,4,3248,0,0.5489,0.3871,0.3565,561,200,0.5268,0.4500
+MIMII-DUE,valve,anomalias_no_vistas,section_01,supervisado,Regresión logística,4,3648,400,0.8347,0.7356,0.3565,561,200,0.7412,0.9152
+MIMII-DUE,valve,anomalias_no_vistas,section_01,supervisado,Random Forest,4,3648,400,0.7197,0.5732,0.3565,561,200,0.5753,0.7050
+MIMII-DUE,valve,anomalias_no_vistas,section_01,supervisado,HistGradientBoosting,4,3648,400,0.7339,0.6654,0.3565,561,200,0.5513,0.8416
+MIMII-DUE,valve,anomalias_no_vistas,section_01,una_clase,Isolation Forest,4,3248,0,0.6117,0.4365,0.3565,561,200,0.5487,0.5629
+MIMII-DUE,valve,anomalias_no_vistas,section_01,una_clase,One-Class SVM,4,3248,0,0.5640,0.4302,0.3565,561,200,0.4930,0.6384
+MIMII-DUE,valve,anomalias_no_vistas,section_01,una_clase,LOF,4,3248,0,0.7112,0.5691,0.3565,561,200,0.5958,0.6177
+MIMII-DUE,valve,anomalias_no_vistas,section_02,supervisado,Regresión logística,4,3648,400,0.4821,0.4521,0.3565,561,200,0.7533,0.6055
+MIMII-DUE,valve,anomalias_no_vistas,section_02,supervisado,Random Forest,4,3648,400,0.6479,0.5808,0.3565,561,200,0.8001,0.6742
+MIMII-DUE,valve,anomalias_no_vistas,section_02,supervisado,HistGradientBoosting,4,3648,400,0.6394,0.5857,0.3565,561,200,0.8323,0.5010
+MIMII-DUE,valve,anomalias_no_vistas,section_02,una_clase,Isolation Forest,4,3248,0,0.6638,0.4780,0.3565,561,200,0.6877,0.5519
+MIMII-DUE,valve,anomalias_no_vistas,section_02,una_clase,One-Class SVM,4,3248,0,0.6086,0.4731,0.3565,561,200,0.7043,0.4835
+MIMII-DUE,valve,anomalias_no_vistas,section_02,una_clase,LOF,4,3248,0,0.6932,0.5576,0.3565,561,200,0.7545,0.2832
+MIMII-DG,valve,anomalias_conocidas,todos,supervisado,Regresión logística,0,2520,210,0.8445,0.3741,0.0833,1080,90,0.8514,0.8761
+MIMII-DG,valve,anomalias_conocidas,todos,supervisado,Random Forest,0,2520,210,0.9328,0.7214,0.0833,1080,90,0.9279,0.9591
+MIMII-DG,valve,anomalias_conocidas,todos,supervisado,HistGradientBoosting,0,2520,210,0.9441,0.7994,0.0833,1080,90,0.9249,0.9733
+MIMII-DG,valve,anomalias_conocidas,todos,una_clase,Isolation Forest,0,2310,0,0.5225,0.0921,0.0833,1080,90,0.5464,0.4704
+MIMII-DG,valve,anomalias_conocidas,todos,una_clase,One-Class SVM,0,2310,0,0.5764,0.1033,0.0833,1080,90,0.5748,0.5617
+MIMII-DG,valve,anomalias_conocidas,todos,una_clase,LOF,0,2310,0,0.6358,0.1190,0.0833,1080,90,0.6084,0.5918
+MIMII-DG,valve,anomalias_no_vistas,section_00,supervisado,Regresión logística,0,3170,200,0.7438,0.5193,0.2326,430,100,0.7190,0.9089
+MIMII-DG,valve,anomalias_no_vistas,section_00,supervisado,Random Forest,0,3170,200,0.9812,0.9671,0.2326,430,100,0.9623,1.0000
+MIMII-DG,valve,anomalias_no_vistas,section_00,supervisado,HistGradientBoosting,0,3170,200,0.9266,0.8582,0.2326,430,100,0.9020,0.8856
+MIMII-DG,valve,anomalias_no_vistas,section_00,una_clase,Isolation Forest,0,2970,0,0.5200,0.2762,0.2326,430,100,0.5133,0.6956
+MIMII-DG,valve,anomalias_no_vistas,section_00,una_clase,One-Class SVM,0,2970,0,0.5958,0.2753,0.2326,430,100,0.5132,0.8744
+MIMII-DG,valve,anomalias_no_vistas,section_00,una_clase,LOF,0,2970,0,0.6953,0.3578,0.2326,430,100,0.6262,0.7133
+MIMII-DG,valve,anomalias_no_vistas,section_01,supervisado,Regresión logística,0,3170,200,0.5696,0.2802,0.2326,430,100,0.6204,0.5789
+MIMII-DG,valve,anomalias_no_vistas,section_01,supervisado,Random Forest,0,3170,200,0.6420,0.3038,0.2326,430,100,0.6920,0.5128
+MIMII-DG,valve,anomalias_no_vistas,section_01,supervisado,HistGradientBoosting,0,3170,200,0.7362,0.4517,0.2326,430,100,0.7412,0.7422
+MIMII-DG,valve,anomalias_no_vistas,section_01,una_clase,Isolation Forest,0,2970,0,0.5457,0.2732,0.2326,430,100,0.5904,0.4378
+MIMII-DG,valve,anomalias_no_vistas,section_01,una_clase,One-Class SVM,0,2970,0,0.5941,0.3014,0.2326,430,100,0.5678,0.5856
+MIMII-DG,valve,anomalias_no_vistas,section_01,una_clase,LOF,0,2970,0,0.5757,0.2880,0.2326,430,100,0.5731,0.4411
+MIMII-DG,valve,anomalias_no_vistas,section_02,supervisado,Regresión logística,0,3170,200,0.7823,0.7742,0.2326,430,100,0.9816,0.7356
+MIMII-DG,valve,anomalias_no_vistas,section_02,supervisado,Random Forest,0,3170,200,0.8649,0.8183,0.2326,430,100,1.0000,0.7617
+MIMII-DG,valve,anomalias_no_vistas,section_02,supervisado,HistGradientBoosting,0,3170,200,0.8631,0.8471,0.2326,430,100,1.0000,0.7561
+MIMII-DG,valve,anomalias_no_vistas,section_02,una_clase,Isolation Forest,0,2970,0,0.4087,0.2066,0.2326,430,100,0.3735,0.3333
+MIMII-DG,valve,anomalias_no_vistas,section_02,una_clase,One-Class SVM,0,2970,0,0.5280,0.2572,0.2326,430,100,0.5471,0.4178
+MIMII-DG,valve,anomalias_no_vistas,section_02,una_clase,LOF,0,2970,0,0.6913,0.4185,0.2326,430,100,0.6935,0.4544
+MIMII-DG,valve,anomalias_conocidas,todos,supervisado,Regresión logística,1,2520,210,0.8521,0.3845,0.0833,1080,90,0.8203,0.9189
+MIMII-DG,valve,anomalias_conocidas,todos,supervisado,Random Forest,1,2520,210,0.9576,0.7789,0.0833,1080,90,0.9504,0.9704
+MIMII-DG,valve,anomalias_conocidas,todos,supervisado,HistGradientBoosting,1,2520,210,0.9748,0.8756,0.0833,1080,90,0.9601,0.9909
+MIMII-DG,valve,anomalias_conocidas,todos,una_clase,Isolation Forest,1,2310,0,0.4825,0.1071,0.0833,1080,90,0.4964,0.4292
+MIMII-DG,valve,anomalias_conocidas,todos,una_clase,One-Class SVM,1,2310,0,0.5919,0.1191,0.0833,1080,90,0.5978,0.4868
+MIMII-DG,valve,anomalias_conocidas,todos,una_clase,LOF,1,2310,0,0.6285,0.1269,0.0833,1080,90,0.5743,0.5889
+MIMII-DG,valve,anomalias_no_vistas,section_00,supervisado,Regresión logística,1,3170,200,0.7476,0.5210,0.2326,430,100,0.7247,0.8822
+MIMII-DG,valve,anomalias_no_vistas,section_00,supervisado,Random Forest,1,3170,200,0.9762,0.9456,0.2326,430,100,0.9546,1.0000
+MIMII-DG,valve,anomalias_no_vistas,section_00,supervisado,HistGradientBoosting,1,3170,200,0.9267,0.8591,0.2326,430,100,0.8951,0.9256
+MIMII-DG,valve,anomalias_no_vistas,section_00,una_clase,Isolation Forest,1,2970,0,0.5634,0.2727,0.2326,430,100,0.5390,0.7000
+MIMII-DG,valve,anomalias_no_vistas,section_00,una_clase,One-Class SVM,1,2970,0,0.6216,0.2964,0.2326,430,100,0.5411,0.7911
+MIMII-DG,valve,anomalias_no_vistas,section_00,una_clase,LOF,1,2970,0,0.6877,0.3699,0.2326,430,100,0.6181,0.7289
+MIMII-DG,valve,anomalias_no_vistas,section_01,supervisado,Regresión logística,1,3170,200,0.5926,0.3005,0.2326,430,100,0.6340,0.6333
+MIMII-DG,valve,anomalias_no_vistas,section_01,supervisado,Random Forest,1,3170,200,0.6128,0.2935,0.2326,430,100,0.6561,0.5006
+MIMII-DG,valve,anomalias_no_vistas,section_01,supervisado,HistGradientBoosting,1,3170,200,0.7200,0.4460,0.2326,430,100,0.7393,0.6744
+MIMII-DG,valve,anomalias_no_vistas,section_01,una_clase,Isolation Forest,1,2970,0,0.5671,0.2688,0.2326,430,100,0.5867,0.5900
+MIMII-DG,valve,anomalias_no_vistas,section_01,una_clase,One-Class SVM,1,2970,0,0.6069,0.2985,0.2326,430,100,0.5780,0.6856
+MIMII-DG,valve,anomalias_no_vistas,section_01,una_clase,LOF,1,2970,0,0.5963,0.3024,0.2326,430,100,0.5868,0.5967
+MIMII-DG,valve,anomalias_no_vistas,section_02,supervisado,Regresión logística,1,3170,200,0.7908,0.7834,0.2326,430,100,0.9853,0.6389
+MIMII-DG,valve,anomalias_no_vistas,section_02,supervisado,Random Forest,1,3170,200,0.8553,0.8134,0.2326,430,100,1.0000,0.7300
+MIMII-DG,valve,anomalias_no_vistas,section_02,supervisado,HistGradientBoosting,1,3170,200,0.8438,0.8393,0.2326,430,100,1.0000,0.6872
+MIMII-DG,valve,anomalias_no_vistas,section_02,una_clase,Isolation Forest,1,2970,0,0.4354,0.2114,0.2326,430,100,0.4165,0.3344
+MIMII-DG,valve,anomalias_no_vistas,section_02,una_clase,One-Class SVM,1,2970,0,0.5319,0.2556,0.2326,430,100,0.5507,0.3622
+MIMII-DG,valve,anomalias_no_vistas,section_02,una_clase,LOF,1,2970,0,0.7036,0.4110,0.2326,430,100,0.7065,0.5189
+MIMII-DG,valve,anomalias_conocidas,todos,supervisado,Regresión logística,2,2520,210,0.8488,0.3298,0.0833,1080,90,0.8471,0.8770
+MIMII-DG,valve,anomalias_conocidas,todos,supervisado,Random Forest,2,2520,210,0.9520,0.7633,0.0833,1080,90,0.9512,0.9673
+MIMII-DG,valve,anomalias_conocidas,todos,supervisado,HistGradientBoosting,2,2520,210,0.9673,0.8641,0.0833,1080,90,0.9640,0.9712
+MIMII-DG,valve,anomalias_conocidas,todos,una_clase,Isolation Forest,2,2310,0,0.5311,0.1075,0.0833,1080,90,0.5485,0.4370
+MIMII-DG,valve,anomalias_conocidas,todos,una_clase,One-Class SVM,2,2310,0,0.5845,0.1134,0.0833,1080,90,0.5811,0.5235
+MIMII-DG,valve,anomalias_conocidas,todos,una_clase,LOF,2,2310,0,0.6305,0.1255,0.0833,1080,90,0.5993,0.5942
+MIMII-DG,valve,anomalias_no_vistas,section_00,supervisado,Regresión logística,2,3170,200,0.7393,0.5157,0.2326,430,100,0.7127,0.8989
+MIMII-DG,valve,anomalias_no_vistas,section_00,supervisado,Random Forest,2,3170,200,0.9782,0.9650,0.2326,430,100,0.9562,1.0000
+MIMII-DG,valve,anomalias_no_vistas,section_00,supervisado,HistGradientBoosting,2,3170,200,0.9380,0.8734,0.2326,430,100,0.9098,0.9722
+MIMII-DG,valve,anomalias_no_vistas,section_00,una_clase,Isolation Forest,2,2970,0,0.5625,0.2758,0.2326,430,100,0.5530,0.6178
+MIMII-DG,valve,anomalias_no_vistas,section_00,una_clase,One-Class SVM,2,2970,0,0.6243,0.2977,0.2326,430,100,0.5496,0.7333
+MIMII-DG,valve,anomalias_no_vistas,section_00,una_clase,LOF,2,2970,0,0.6968,0.3803,0.2326,430,100,0.6267,0.7278
+MIMII-DG,valve,anomalias_no_vistas,section_01,supervisado,Regresión logística,2,3170,200,0.5835,0.2880,0.2326,430,100,0.6299,0.6144
+MIMII-DG,valve,anomalias_no_vistas,section_01,supervisado,Random Forest,2,3170,200,0.5940,0.2790,0.2326,430,100,0.6299,0.5206
+MIMII-DG,valve,anomalias_no_vistas,section_01,supervisado,HistGradientBoosting,2,3170,200,0.7072,0.4194,0.2326,430,100,0.6992,0.6933
+MIMII-DG,valve,anomalias_no_vistas,section_01,una_clase,Isolation Forest,2,2970,0,0.5418,0.2683,0.2326,430,100,0.5883,0.4411
+MIMII-DG,valve,anomalias_no_vistas,section_01,una_clase,One-Class SVM,2,2970,0,0.6063,0.3102,0.2326,430,100,0.5796,0.6578
+MIMII-DG,valve,anomalias_no_vistas,section_01,una_clase,LOF,2,2970,0,0.5365,0.2549,0.2326,430,100,0.5247,0.6056
+MIMII-DG,valve,anomalias_no_vistas,section_02,supervisado,Regresión logística,2,3170,200,0.7822,0.7675,0.2326,430,100,0.9790,0.6967
+MIMII-DG,valve,anomalias_no_vistas,section_02,supervisado,Random Forest,2,3170,200,0.8524,0.8096,0.2326,430,100,1.0000,0.6939
+MIMII-DG,valve,anomalias_no_vistas,section_02,supervisado,HistGradientBoosting,2,3170,200,0.8627,0.8460,0.2326,430,100,1.0000,0.7522
+MIMII-DG,valve,anomalias_no_vistas,section_02,una_clase,Isolation Forest,2,2970,0,0.4276,0.2032,0.2326,430,100,0.3924,0.3078
+MIMII-DG,valve,anomalias_no_vistas,section_02,una_clase,One-Class SVM,2,2970,0,0.5089,0.2288,0.2326,430,100,0.5295,0.3433
+MIMII-DG,valve,anomalias_no_vistas,section_02,una_clase,LOF,2,2970,0,0.6914,0.3729,0.2326,430,100,0.6970,0.4822
+MIMII-DG,valve,anomalias_conocidas,todos,supervisado,Regresión logística,3,2520,210,0.8541,0.3898,0.0833,1080,90,0.8225,0.8984
+MIMII-DG,valve,anomalias_conocidas,todos,supervisado,Random Forest,3,2520,210,0.9531,0.7805,0.0833,1080,90,0.9424,0.9566
+MIMII-DG,valve,anomalias_conocidas,todos,supervisado,HistGradientBoosting,3,2520,210,0.9618,0.8632,0.0833,1080,90,0.9380,0.9831
+MIMII-DG,valve,anomalias_conocidas,todos,una_clase,Isolation Forest,3,2310,0,0.5398,0.0908,0.0833,1080,90,0.5822,0.4226
+MIMII-DG,valve,anomalias_conocidas,todos,una_clase,One-Class SVM,3,2310,0,0.6086,0.1054,0.0833,1080,90,0.6049,0.5494
+MIMII-DG,valve,anomalias_conocidas,todos,una_clase,LOF,3,2310,0,0.6240,0.1298,0.0833,1080,90,0.6013,0.5626
+MIMII-DG,valve,anomalias_no_vistas,section_00,supervisado,Regresión logística,3,3170,200,0.7264,0.4654,0.2326,430,100,0.6993,0.8889
+MIMII-DG,valve,anomalias_no_vistas,section_00,supervisado,Random Forest,3,3170,200,0.9743,0.9441,0.2326,430,100,0.9521,1.0000
+MIMII-DG,valve,anomalias_no_vistas,section_00,supervisado,HistGradientBoosting,3,3170,200,0.9505,0.8805,0.2326,430,100,0.9245,0.9833
+MIMII-DG,valve,anomalias_no_vistas,section_00,una_clase,Isolation Forest,3,2970,0,0.5336,0.2664,0.2326,430,100,0.5235,0.5644
+MIMII-DG,valve,anomalias_no_vistas,section_00,una_clase,One-Class SVM,3,2970,0,0.5997,0.2794,0.2326,430,100,0.5214,0.7611
+MIMII-DG,valve,anomalias_no_vistas,section_00,una_clase,LOF,3,2970,0,0.6902,0.3735,0.2326,430,100,0.6181,0.7778
+MIMII-DG,valve,anomalias_no_vistas,section_01,supervisado,Regresión logística,3,3170,200,0.5884,0.2928,0.2326,430,100,0.6432,0.5089
+MIMII-DG,valve,anomalias_no_vistas,section_01,supervisado,Random Forest,3,3170,200,0.6038,0.3054,0.2326,430,100,0.6490,0.5594
+MIMII-DG,valve,anomalias_no_vistas,section_01,supervisado,HistGradientBoosting,3,3170,200,0.7210,0.4541,0.2326,430,100,0.7259,0.6978
+MIMII-DG,valve,anomalias_no_vistas,section_01,una_clase,Isolation Forest,3,2970,0,0.5426,0.2663,0.2326,430,100,0.5721,0.6078
+MIMII-DG,valve,anomalias_no_vistas,section_01,una_clase,One-Class SVM,3,2970,0,0.6022,0.2925,0.2326,430,100,0.5763,0.6411
+MIMII-DG,valve,anomalias_no_vistas,section_01,una_clase,LOF,3,2970,0,0.5682,0.2752,0.2326,430,100,0.5480,0.6589
+MIMII-DG,valve,anomalias_no_vistas,section_02,supervisado,Regresión logística,3,3170,200,0.7780,0.7708,0.2326,430,100,0.9794,0.6356
+MIMII-DG,valve,anomalias_no_vistas,section_02,supervisado,Random Forest,3,3170,200,0.8435,0.8064,0.2326,430,100,1.0000,0.7233
+MIMII-DG,valve,anomalias_no_vistas,section_02,supervisado,HistGradientBoosting,3,3170,200,0.8553,0.8353,0.2326,430,100,1.0000,0.7589
+MIMII-DG,valve,anomalias_no_vistas,section_02,una_clase,Isolation Forest,3,2970,0,0.3990,0.1936,0.2326,430,100,0.3826,0.2700
+MIMII-DG,valve,anomalias_no_vistas,section_02,una_clase,One-Class SVM,3,2970,0,0.4598,0.2102,0.2326,430,100,0.4767,0.2344
+MIMII-DG,valve,anomalias_no_vistas,section_02,una_clase,LOF,3,2970,0,0.6679,0.3667,0.2326,430,100,0.6708,0.4244
+MIMII-DG,valve,anomalias_conocidas,todos,supervisado,Regresión logística,4,2520,210,0.8483,0.3956,0.0833,1080,90,0.8185,0.8963
+MIMII-DG,valve,anomalias_conocidas,todos,supervisado,Random Forest,4,2520,210,0.9365,0.7515,0.0833,1080,90,0.9200,0.9502
+MIMII-DG,valve,anomalias_conocidas,todos,supervisado,HistGradientBoosting,4,2520,210,0.9508,0.8257,0.0833,1080,90,0.9205,0.9790
+MIMII-DG,valve,anomalias_conocidas,todos,una_clase,Isolation Forest,4,2310,0,0.5488,0.0957,0.0833,1080,90,0.5841,0.4317
+MIMII-DG,valve,anomalias_conocidas,todos,una_clase,One-Class SVM,4,2310,0,0.5669,0.0993,0.0833,1080,90,0.5562,0.5444
+MIMII-DG,valve,anomalias_conocidas,todos,una_clase,LOF,4,2310,0,0.6200,0.1145,0.0833,1080,90,0.5992,0.5502
+MIMII-DG,valve,anomalias_no_vistas,section_00,supervisado,Regresión logística,4,3170,200,0.7324,0.4838,0.2326,430,100,0.7042,0.9256
+MIMII-DG,valve,anomalias_no_vistas,section_00,supervisado,Random Forest,4,3170,200,0.9807,0.9480,0.2326,430,100,0.9646,1.0000
+MIMII-DG,valve,anomalias_no_vistas,section_00,supervisado,HistGradientBoosting,4,3170,200,0.9403,0.8607,0.2326,430,100,0.9301,0.9178
+MIMII-DG,valve,anomalias_no_vistas,section_00,una_clase,Isolation Forest,4,2970,0,0.5471,0.2641,0.2326,430,100,0.5325,0.6322
+MIMII-DG,valve,anomalias_no_vistas,section_00,una_clase,One-Class SVM,4,2970,0,0.6214,0.2932,0.2326,430,100,0.5404,0.7800
+MIMII-DG,valve,anomalias_no_vistas,section_00,una_clase,LOF,4,2970,0,0.6655,0.3388,0.2326,430,100,0.5861,0.7867
+MIMII-DG,valve,anomalias_no_vistas,section_01,supervisado,Regresión logística,4,3170,200,0.5571,0.2638,0.2326,430,100,0.6038,0.6267
+MIMII-DG,valve,anomalias_no_vistas,section_01,supervisado,Random Forest,4,3170,200,0.6312,0.3102,0.2326,430,100,0.6802,0.5200
+MIMII-DG,valve,anomalias_no_vistas,section_01,supervisado,HistGradientBoosting,4,3170,200,0.7387,0.4978,0.2326,430,100,0.7418,0.7400
+MIMII-DG,valve,anomalias_no_vistas,section_01,una_clase,Isolation Forest,4,2970,0,0.5402,0.2749,0.2326,430,100,0.5799,0.5389
+MIMII-DG,valve,anomalias_no_vistas,section_01,una_clase,One-Class SVM,4,2970,0,0.5960,0.3023,0.2326,430,100,0.5688,0.5867
+MIMII-DG,valve,anomalias_no_vistas,section_01,una_clase,LOF,4,2970,0,0.5661,0.2861,0.2326,430,100,0.5613,0.4744
+MIMII-DG,valve,anomalias_no_vistas,section_02,supervisado,Regresión logística,4,3170,200,0.7861,0.7826,0.2326,430,100,0.9852,0.6711
+MIMII-DG,valve,anomalias_no_vistas,section_02,supervisado,Random Forest,4,3170,200,0.8585,0.8120,0.2326,430,100,1.0000,0.7056
+MIMII-DG,valve,anomalias_no_vistas,section_02,supervisado,HistGradientBoosting,4,3170,200,0.8447,0.8328,0.2326,430,100,1.0000,0.7533
+MIMII-DG,valve,anomalias_no_vistas,section_02,una_clase,Isolation Forest,4,2970,0,0.4171,0.2030,0.2326,430,100,0.3854,0.2389
+MIMII-DG,valve,anomalias_no_vistas,section_02,una_clase,One-Class SVM,4,2970,0,0.5049,0.2266,0.2326,430,100,0.5217,0.2978
+MIMII-DG,valve,anomalias_no_vistas,section_02,una_clase,LOF,4,2970,0,0.6618,0.3377,0.2326,430,100,0.6673,0.3978
