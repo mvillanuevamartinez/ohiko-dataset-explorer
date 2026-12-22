@@ -243,6 +243,48 @@ def tabla_partes(ds):
     return t[["Parte", "Total", "Normales", "Anómalas", "% anómalas"]]
 
 
+def cuadricula(ds):
+    """Tabla sección × dominio con entrenamiento y prueba por etiqueta."""
+    if dcase is None:
+        return
+    d = dcase[(dcase["dataset"] == ds) & (dcase["machine_type"] == maquina)]
+    if d.empty:
+        return
+    st.markdown("""
+**Tres clasificaciones que se cruzan.** Sección, dominio y partición son independientes: cada
+grabación tiene un valor de cada una. Cada sección tiene parte source y parte target, y cada una
+de ellas tiene grabaciones de entrenamiento y de prueba:
+""")
+    d = d.assign(col=d["split"].map({"train": "Entrenamiento", "test": "Prueba"}) + " "
+                 + d["label"].map({"normal": "normales", "anomaly": "anómalas"}))
+    t = (d.pivot_table(index=["section", "domain"], columns="col", values="n",
+                       aggfunc="sum", fill_value=0).reset_index())
+    for c in ["Entrenamiento normales", "Entrenamiento anómalas", "Prueba normales",
+              "Prueba anómalas"]:
+        if c not in t.columns:
+            t[c] = 0
+    t = t.rename(columns={"section": "Sección", "domain": "Dominio"})
+    cols = ["Sección", "Dominio", "Entrenamiento normales", "Entrenamiento anómalas",
+            "Prueba normales", "Prueba anómalas"]
+    t = t[cols]
+    total = {c: (t[c].sum() if c not in ("Sección", "Dominio") else "") for c in cols}
+    total["Sección"] = "Total"
+    t = pd.concat([t, pd.DataFrame([total])], ignore_index=True)
+    st.dataframe(t, hide_index=True)
+    carpetas = ("`train/` reúne todo el entrenamiento (las tres secciones y los dos dominios); "
+                "`source_test/` y `target_test/`, la prueba de cada dominio."
+                if ds == "MIMII-DUE" else
+                "`train/` reúne todo el entrenamiento y `test/` toda la prueba, de las tres "
+                "secciones y los dos dominios.")
+    st.markdown(f"""
+{carpetas} Dentro de cada carpeta, la sección y el dominio de cada grabación se distinguen por el
+nombre del fichero. Por ejemplo, en la sección 01 (bomba al lado en MIMII-DUE), source son
+grabaciones sin bomba y target con bomba, y de cada una hay grabaciones de entrenamiento (todas
+normales) y de prueba (normales y anómalas). El entrenamiento está muy desequilibrado entre
+dominios; la prueba, en cambio, está equilibrada en todo.
+""")
+
+
 def grafico_partes(ds):
     d = dcase[(dcase["dataset"] == ds) & (dcase["machine_type"] == maquina)].copy()
     secciones = ["Todas"] + sorted(d["section"].unique())
@@ -292,6 +334,11 @@ comprobar que la descarga se ha completado sin errores.
     }), hide_index=True)
 
     st.subheader("Organización de los ficheros")
+    st.markdown("""
+Los datos se organizan en tres niveles: **tipo de máquina → ID → etiqueta**. Cada tipo (válvula,
+bomba, ventilador y raíl) es una máquina completa que se grabó por separado; no son piezas de una
+máquina mayor. Dentro de cada tipo, cada ID es una máquina física concreta.
+""")
     st.code(f"""0_dB_{maquina}.zip
 └── {maquina}/
     ├── id_00/
@@ -308,7 +355,24 @@ comprobar que la descarga se ha completado sin errores.
 - **Etiqueta:** la indica la carpeta (`normal` o `abnormal`). El nombre del fichero es solo un
   número correlativo.
 - **Nivel de ruido:** figura en el nombre del zip, no dentro de él.
-- **Formato:** cada WAV tiene 8 canales de 160.000 valores.
+- **Formato:** cada WAV es una grabación de 10 s con 8 canales de 160.000 valores.
+""")
+    st.markdown("""
+**Los ocho micrófonos.** Los micrófonos no se guardan en carpetas ni en ficheros separados: van
+dentro de cada WAV, como ocho canales grabados a la vez. Al leer el fichero con Python se obtiene
+una matriz de 160.000 filas (instantes de tiempo) por 8 columnas (una por micrófono):
+""")
+    st.code("""instante   mic 0    mic 1    mic 2   …   mic 7
+0          0,012    0,010    0,015   …   0,011
+1          0,018    0,017    0,020   …   0,016
+…
+159.999    …""", language=None)
+    st.markdown("""
+Elegir un canal consiste simplemente en quedarse con una columna. El script lo hace con
+`senal[:, 0]` («todas las filas, columna 0»; Python numera desde 0, por lo que la columna 0 es el
+primer micrófono). El orden de los canales es siempre el mismo y la cabecera del WAV indica
+cuántos hay. El proyecto utiliza el primer canal (`--channel 0`), de modo que cada grabación da
+una sola fila y MIMII es comparable con MIMII-DUE y MIMII-DG, que solo publican ese canal.
 """)
 
     st.subheader("Niveles de ruido")
@@ -413,6 +477,12 @@ Ficha de Zenodo [4740355](https://zenodo.org/records/4740355), 9,4 GB, con dos z
 - `eval_data_<máquina>_train.zip`: secciones 03, 04 y 05, solo entrenamiento y solo grabaciones
   normales. La prueba de esas secciones se empleó para puntuar el reto y no está etiquetada en
   esta ficha, por lo que no sirve para un análisis supervisado.
+
+La distinción procede del funcionamiento del reto DCASE, y es comparable a la de un examen: `dev`
+equivale a los ejercicios de práctica con sus soluciones, y `eval` al examen final, cuyos datos se
+entregaban para preparar el modelo mientras los organizadores conservaban las respuestas (si cada
+grabación de prueba era normal o anómala) para puntuar. `dev` y `eval` no guardan relación con
+source/target ni con entrenamiento/prueba: solo indican qué grupo de secciones contiene el zip.
 """)
     st.subheader("Organización de los ficheros")
     st.markdown("""
@@ -446,6 +516,7 @@ La información se reparte en cuatro niveles, y cada uno indica algo distinto:
                 "el nombre de los ficheros de entrenamiento.")
 
     st.subheader(f"Reparto de las grabaciones ({maquina})")
+    cuadricula("MIMII-DUE")
     t = tabla_partes("MIMII-DUE")
     if t is not None:
         grafico_partes("MIMII-DUE")
@@ -514,14 +585,26 @@ dispone de un CSV de atributos.
 **CSV de atributos.** Indican, para cada grabación, el valor exacto de la condición que cambia.
 Cada fila contiene el nombre del fichero seguido de pares de columnas `d1p`, `d1v`, `d2p`,
 `d2v`…: la columna `p` es el nombre del parámetro y la columna `v`, su valor. Por ejemplo,
-`d1p = pat` y `d1v = 01` indican que la grabación usa el patrón de apertura 01. Permiten analizar
+`d1p = pat` y `d1v = 1` indican que la grabación usa el patrón de apertura 01. Permiten analizar
 los datos por condición exacta y comprobar si un modelo se apoya en la condición en lugar de en
-la avería. No deben utilizarse como variables del modelo.
+la avería. No deben utilizarse como variables del modelo: en la sección 00, por ejemplo, el
+patrón indica directamente si la grabación es source (patrones 0 y 1) o target (2 y 3).
+
+Los CSV cubren tanto el entrenamiento como la prueba: `attributes_00.csv` de la válvula tiene
+1.200 filas (1.000 de entrenamiento y 200 de prueba). A diferencia de MIMII-DUE, en MIMII-DG el
+nombre de los ficheros de prueba también incluye el atributo (por ejemplo, `…_pat_01.wav`).
+Primeras filas reales de `attributes_00.csv`:
 """)
-    st.caption("Pendiente de confirmar si los CSV de atributos incluyen también las grabaciones "
-               "de prueba.")
+    st.dataframe(pd.DataFrame({
+        "file_name": ["valve/test/section_00_source_test_anomaly_0000_pat_00.wav",
+                      "valve/test/section_00_source_test_anomaly_0001_pat_00.wav",
+                      "valve/test/section_00_source_test_anomaly_0002_pat_01.wav"],
+        "d1p": ["pat", "pat", "pat"],
+        "d1v": [0, 0, 1],
+    }), hide_index=True)
 
     st.subheader(f"Reparto de las grabaciones ({maquina})")
+    cuadricula("MIMII-DG")
     t = tabla_partes("MIMII-DG")
     if t is not None:
         grafico_partes("MIMII-DG")

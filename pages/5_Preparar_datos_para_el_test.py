@@ -402,7 +402,6 @@ st.markdown("""
 st.subheader("Pendiente")
 st.markdown("""
 - Calcular las características de MIMII válvula a 0 dB (`audio_features_mimii.csv`).
-- Revisar las columnas de los CSV de atributos de MIMII-DG y si incluyen la prueba.
 - Comprobar si las grabaciones consecutivas de MIMII se parecen.
 - Decidir si el modelo cuántico final será de una clase (entrenado solo con normales) y, por
   tanto, si se crea la versión no supervisada del test.
