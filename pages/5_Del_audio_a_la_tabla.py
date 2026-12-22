@@ -111,7 +111,7 @@ def senal_ejemplo(tipo, segundos=2.0, semilla=0):
     if tipo == "Golpe extra":
         golpe(1.3, 0.9, 1200)
     if tipo == "Tono nuevo (pieza que vibra)":
-        x += 0.06 * np.sin(2 * np.pi * 3500 * t)
+        x += 0.12 * np.sin(2 * np.pi * 3500 * t)
     if tipo == "Roce (más agudos)":
         x += 0.25 * np.diff(rng.standard_normal(n + 1))
     x = x / np.max(np.abs(x))
@@ -207,6 +207,7 @@ def grafico_onda(x, titulo, ms=None, color="#4C78A8"):
 
 
 def grafico_espectro(series, titulo):
+    ORDEN_SENAL = list(series)
     filas = []
     for nombre, (fr, psd) in series.items():
         filas.append(pd.DataFrame({"Frecuencia (Hz)": fr,
@@ -215,7 +216,7 @@ def grafico_espectro(series, titulo):
     df = pd.concat(filas)
     return alt.Chart(df).mark_line(strokeWidth=1.2).encode(
         x="Frecuencia (Hz):Q", y=alt.Y("Energía (dB):Q", scale=alt.Scale(domain=[-80, 0])),
-        color=alt.Color("Señal:N", scale=alt.Scale(range=["#4C78A8", "#E45756"])),
+        color=alt.Color("Señal:N", sort=None, scale=alt.Scale(domain=ORDEN_SENAL, range=["#4C78A8", "#E45756"])),
     ).properties(height=240, title=titulo)
 
 
@@ -285,6 +286,49 @@ FICHAS = {
          "siguiente y se promedia. Un sonido estable da valores bajos.",
          "Cambios bruscos, como golpes o atascos."),
     ],
+}
+
+
+LECTURA = {
+    "Golpe extra": """
+**Cómo leerlo.** En la onda aparece un impacto adicional hacia 1,3 s, más fuerte que los golpes
+habituales y con un tono algo más grave (1.200 Hz). Es un suceso puntual, por lo que el espectro
+medio cambia poco (el centroide baja ligeramente por el tono más grave del golpe): su energía se
+diluye al promediar todas las tramas. Las
+características que más lo reflejan son las de la forma de onda: aumentan `curtosis`,
+`factor_cresta`, `rms_tramas_cv` y `rms_tramas_max_media`. Es un ejemplo de avería que se detecta
+mejor en el tiempo que en la frecuencia.
+""",
+    "Tono nuevo (pieza que vibra)": """
+**Cómo leerlo.** Se añade una vibración continua de 3.500 Hz, como la de una pieza suelta. En la
+vista de 2 s de la onda no se distingue, porque es continua y de poca amplitud: solo engrosa
+ligeramente el fondo. En el detalle de 10 ms sí se aprecia la oscilación regular, y en el espectro
+aparece un **pico estrecho en 3.500 Hz** que la señal normal no tiene. Un pico en el espectro no
+corresponde a un pico en la onda, sino a una onda que se repite de forma regular. Lo reflejan
+`planitud` y `entropia_espectral` (bajan, porque la energía se concentra), `centroide_hz` (sube) y
+`banda_07_db` (3.500–4.000 Hz), que aumenta más de 13 dB. También bajan `curtosis` y
+`factor_cresta`: la vibración continua rellena los silencios entre golpes, que destacan menos.
+""",
+    "Roce (más agudos)": """
+**Cómo leerlo.** Un roce entre piezas produce un siseo áspero: un ruido con muchas frecuencias a la
+vez, con más energía cuanto más agudas. En la onda llena toda la franja y oculta los golpes. En el
+espectro, el pico de 1.800 Hz (el tono propio de cada golpe de la válvula) aparece en ambas curvas,
+pero la curva modificada **asciende de izquierda a derecha** a partir de unos 1.000 Hz: es energía
+añadida en los agudos, repartida de forma ancha porque es ruido. Aumentan `centroide_hz`,
+`rolloff85_hz`, `cruces_por_cero`, `planitud` y `entropia_espectral`; disminuyen `curtosis`,
+`factor_cresta` y `rms_tramas_cv`, porque los golpes quedan enmascarados.
+""",
+    "Más ruido de fondo": """
+**Cómo leerlo.** Se multiplica por casi cuatro el ruido de fondo. El golpe no cambia, pero el fondo
+del espectro sube de unos −23 dB a unos −12 dB, por lo que el pico de 1.800 Hz **sobresale menos**
+(unos 11 dB frente a 23 dB). Lo que determina si un componente se distingue es la diferencia entre
+su energía y la del ruido, denominada **relación señal-ruido (SNR)** y expresada en dB; ocurre lo
+mismo con una voz en una habitación tranquila y en un local ruidoso. Es exactamente lo que
+diferencian los tres niveles de MIMII: a **+6 dB** la máquina suena más fuerte que el ruido de
+fábrica, a **0 dB** ambos tienen la misma potencia y a **−6 dB** domina el ruido. Por eso −6 dB es
+el nivel más difícil: una avería que se manifiesta como un pico pequeño puede quedar enterrada en el
+fondo. Aumentan `planitud` y `entropia_espectral` y disminuyen `curtosis` y `factor_cresta`.
+""",
 }
 
 
@@ -368,8 +412,23 @@ Un ordenador no puede guardar una onda continua. El micrófono mide la presión 
 regulares, y cada medida es una **muestra**: un número que indica la presión (la amplitud) en ese
 instante. La **frecuencia de muestreo** es el número de muestras por segundo. En los tres conjuntos
 MIMII es de **16.000 muestras por segundo (16 kHz)**, de modo que una grabación de 10 s son
-160.000 números. Cada muestra se guarda con 16 bits de resolución; el script la convierte a un valor
-entre −1 y 1 y resta la media, para que la señal quede centrada en cero.
+160.000 números.
+
+Antes de calcular nada, el script aplica dos ajustes a las muestras:
+
+- **Conversión a valores entre −1 y 1.** El WAV guarda cada muestra como un número entero de 16
+  bits, entre −32.768 y 32.767. Ese rango depende del formato (un WAV de 24 bits tendría valores de
+  millones para el mismo sonido). Al dividir entre el máximo posible, todo queda en la escala
+  estándar de −1 a 1, donde 1 es lo más fuerte que el formato puede guardar y 0 es silencio, y las
+  características son comparables entre ficheros y conjuntos. Se divide por el máximo **del
+  formato**, no por el de cada grabación, de modo que se conservan las diferencias de volumen entre
+  grabaciones, que pueden ser indicativas de una avería.
+- **Resta de la media.** El sonido es una oscilación de la presión alrededor de su valor normal, por
+  lo que la onda debería estar centrada en cero. Sin embargo, el micrófono o la electrónica pueden
+  añadir un pequeño desplazamiento constante, denominado **componente continua** (*offset*), que no
+  procede de la máquina. Si no se elimina, aumenta artificialmente el `rms`, altera el recuento de
+  `cruces_por_cero` y añade energía falsa en 0 Hz en el espectro. Restar la media vuelve a centrar
+  la señal en cero.
 """)
     t = np.arange(0, 0.004, 1 / SR_EJ)
     df_c = pd.DataFrame({"Tiempo (ms)": tc * 1000, "Amplitud": np.sin(2 * np.pi * 1000 * tc)})
@@ -459,6 +518,24 @@ aparecen dos picos claros, uno por tono.
 Como las averías suelen alterar componentes concretos (una frecuencia nueva, una más intensa o más
 siseo), y esos cambios apenas se aprecian en la onda pero sí en el espectro, la mayoría de las 58
 características se calculan sobre el espectro.
+
+**Qué significa «energía».** Es la contribución de cada componente al sonido. Es proporcional al
+**cuadrado de la amplitud**: una onda con el doble de amplitud tiene cuatro veces más energía. Se
+usa el cuadrado por un motivo físico (la potencia sonora crece con el cuadrado de la presión) y por
+uno práctico (la amplitud toma valores positivos y negativos, y al elevarla al cuadrado no se
+anulan). Es la misma idea que el RMS. En el eje vertical del espectro se representa, para cada
+frecuencia, qué parte de la energía total del sonido corresponde a ella.
+
+**Cómo se calcula el gráfico.** Se toma 1 s de señal (16.000 muestras), se divide en tramas de
+1.024 muestras, se aplica la FFT a cada trama y se promedian los resultados (el **espectro
+medio**, ver la sección 3). Por último, se divide por su valor máximo para que el pico más alto
+valga 1. En el ejemplo, el tono de 2.500 Hz tiene la mitad de amplitud que el de 500 Hz y, por
+tanto, la cuarta parte de energía:
+
+| Componente | Amplitud | Energía (∝ amplitud²) | Altura en el gráfico |
+|---|---|---|---|
+| 500 Hz | 1 | 1 | 1 |
+| 2.500 Hz | 0,5 | 0,25 | ≈ 0,25 |
 """)
     tt = np.arange(0, 0.02, 1 / SR_EJ)
     suma = np.sin(2 * np.pi * 500 * tt) + 0.5 * np.sin(2 * np.pi * 2500 * tt)
@@ -473,6 +550,42 @@ características se calculan sobre el espectro.
                                             "Energía": psd2 / psd2.max()}))
                     .mark_line(color="#E45756").encode(x="Frecuencia (Hz):Q", y="Energía:Q")
                     .properties(height=220, title="En la frecuencia: dos picos"))
+
+    st.subheader("Experimento: sumar tonos y ruido")
+    st.markdown("""
+Cada tono puro aparece en el espectro como un **pico estrecho** en su frecuencia, con una altura
+proporcional a su energía: con tres tonos se observan tres picos. Un **ruido**, en cambio, no es un
+tono sino energía repartida por muchas frecuencias a la vez, y en el espectro forma una **zona
+elevada ancha** («alfombra»). El espectro de una máquina real combina unos pocos picos sobre un fondo
+de ruido. La característica `planitud` mide precisamente esa diferencia: próxima a 1 cuando el
+espectro es plano (ruido) y próxima a 0 cuando la energía se concentra en picos (tonos).
+""")
+    cols = st.columns(4)
+    tonos = []
+    for i, (c, f_def, a_def) in enumerate(zip(cols, [500, 2500, 4000, 6500], [1.0, 0.5, 0.0, 0.0])):
+        with c:
+            f_i = st.slider(f"Tono {i + 1}: frecuencia (Hz)", 100, 7900, f_def, 100, key=f"tf{i}")
+            a_i = st.slider(f"Tono {i + 1}: amplitud", 0.0, 1.0, a_def, 0.1, key=f"ta{i}")
+            tonos.append((f_i, a_i))
+    nivel_ruido = st.slider("Ruido de fondo (amplitud)", 0.0, 0.5, 0.0, 0.05, key="truido")
+    t_exp = np.arange(SR_EJ) / SR_EJ
+    x_exp = sum(a * np.sin(2 * np.pi * f * t_exp) for f, a in tonos)
+    x_exp = x_exp + nivel_ruido * np.random.default_rng(1).standard_normal(SR_EJ)
+    if np.max(np.abs(x_exp)) > 0:
+        fr_e, psd_e, _, _ = espectro_medio(x_exp)
+        d1, d2 = st.columns(2)
+        d1.altair_chart(alt.Chart(pd.DataFrame({"Tiempo (ms)": t_exp[:320] * 1000,
+                                                "Amplitud": x_exp[:320]}))
+                        .mark_line().encode(x="Tiempo (ms):Q", y="Amplitud:Q")
+                        .properties(height=220, title="Onda resultante (primeros 20 ms)"))
+        d2.altair_chart(alt.Chart(pd.DataFrame({"Frecuencia (Hz)": fr_e,
+                                                "Energía": psd_e / psd_e.max()}))
+                        .mark_line(color="#E45756").encode(x="Frecuencia (Hz):Q", y="Energía:Q")
+                        .properties(height=220, title="Espectro resultante"))
+        pl = np.exp(np.mean(np.log(psd_e + 1e-12))) / (np.mean(psd_e) + 1e-12)
+        st.caption(f"Planitud del espectro resultante: {pl:.3f} (0 = solo picos, 1 = ruido plano).")
+    else:
+        st.caption("Todas las amplitudes son 0: no hay señal.")
 
     # 3 ------------------------------------------------------------------------
     st.header("3. Tramas: analizar el sonido por trozos")
@@ -491,13 +604,26 @@ Después hay que **resumir** cada grabación en una sola fila. El script lo hace
 - Las medidas de frecuencia y las bandas se calculan sobre el **espectro medio**: el promedio de
   los espectros de todas las tramas (método de Welch).
 
-El gráfico muestra la intensidad (RMS) de cada trama de la señal de ejemplo: cada pico es un golpe
-de la válvula.
+**El RMS se utiliza de dos formas distintas**, y conviene no confundirlas:
+
+| Cálculo | Sobre qué | Cuántos números | Columna en la tabla | Pregunta que responde |
+|---|---|---|---|---|
+| RMS completo | Toda la señal | 1 | `rms` (y `rms_db`) | ¿Cómo de fuerte suena la grabación en conjunto? |
+| RMS por trama | Cada trama de 64 ms | ≈ 300 | Ninguna directamente: se resume en `rms_tramas_cv` y `rms_tramas_max_media` | ¿Suena de forma constante o a ráfagas? ¿Hay un momento puntual mucho más fuerte? |
+
+Dos grabaciones pueden tener el mismo `rms` y sonar de forma muy distinta (una constante y otra con
+golpes); por eso se usan ambas formas. El gráfico muestra el RMS por trama de la señal de ejemplo:
+cada pico corresponde a un golpe de la válvula. Esos ≈ 300 valores no se guardan, sino sus dos
+resúmenes.
 """)
     x0, f0, fr0, psd0, rms_t0 = ejemplo("Normal")
     st.altair_chart(alt.Chart(pd.DataFrame({"Trama": np.arange(len(rms_t0)), "RMS": rms_t0}))
                     .mark_bar(color="#4C78A8").encode(x="Trama:Q", y="RMS:Q")
                     .properties(height=180, title="RMS por trama (señal de ejemplo normal)"))
+    m1, m2, m3 = st.columns(3)
+    m1.metric("rms (señal completa)", f"{f0['rms']:.3f}")
+    m2.metric("rms_tramas_cv", f"{f0['rms_tramas_cv']:.3f}")
+    m3.metric("rms_tramas_max_media", f"{f0['rms_tramas_max_media']:.2f}")
 
     # 4 ------------------------------------------------------------------------
     st.header("4. Las características, una a una")
@@ -512,8 +638,17 @@ son exagerados para que se aprecien; en los datos reales las diferencias son muc
     c1, c2 = st.columns(2)
     c1.altair_chart(grafico_onda(x0, "Onda: normal"))
     c2.altair_chart(grafico_onda(x1, f"Onda: {tipo.lower()}", color="#E45756"))
+    st.markdown("**Detalle de 10 ms entre dos golpes** (de 0,30 a 0,31 s), donde se aprecian las "
+                "oscilaciones continuas que en la vista de 2 s quedan ocultas:")
+    z1, z2 = st.columns(2)
+    z1.altair_chart(grafico_onda(x0[int(0.30 * SR_EJ):int(0.31 * SR_EJ)], "Detalle: normal"))
+    z2.altair_chart(grafico_onda(x1[int(0.30 * SR_EJ):int(0.31 * SR_EJ)], f"Detalle: {tipo.lower()}",
+                                 color="#E45756"))
     st.altair_chart(grafico_espectro({"Normal": (fr0, psd0), tipo: (fr1, psd1)},
                                      "Espectro medio (0 dB = frecuencia con más energía)"))
+    st.markdown(LECTURA[tipo])
+    st.caption("Cada curva del espectro está escalada a su propio máximo (0 dB). Por eso se comparan "
+               "las formas de las curvas, no sus alturas absolutas.")
     claves = [k for k in f0 if not k.startswith(("banda_", "mfcc_"))]
     comp = pd.DataFrame({"Característica": claves,
                          "Normal": [f0[k] for k in claves],
@@ -553,7 +688,7 @@ sonido. Una avería suele alterar una zona concreta; por ejemplo, un tono nuevo 
     st.altair_chart(alt.Chart(bandas).mark_bar().encode(
         x=alt.X("Banda:N", title="Banda (500 Hz cada una)", axis=alt.Axis(labelAngle=0)),
         xOffset="Señal:N", y=alt.Y("dB:Q", title="Proporción de energía (dB)"),
-        color=alt.Color("Señal:N", scale=alt.Scale(range=["#4C78A8", "#E45756"])),
+        color=alt.Color("Señal:N", sort=None, scale=alt.Scale(domain=["Normal", tipo], range=["#4C78A8", "#E45756"])),
     ).properties(height=260))
 
     st.subheader("Familia 4 · Timbre: MFCC (26 columnas)")
@@ -593,7 +728,7 @@ columnas.
     st.altair_chart(alt.Chart(mf).mark_bar().encode(
         x=alt.X("Coeficiente:N", axis=alt.Axis(labelAngle=0)), xOffset="Señal:N",
         y=alt.Y("Media:Q", title="Valor medio del MFCC"),
-        color=alt.Color("Señal:N", scale=alt.Scale(range=["#4C78A8", "#E45756"])),
+        color=alt.Color("Señal:N", sort=None, scale=alt.Scale(domain=["Normal", tipo], range=["#4C78A8", "#E45756"])),
     ).properties(height=240, title="Media de los 13 MFCC"))
 
     # 5 ------------------------------------------------------------------------
@@ -617,7 +752,7 @@ contienen información útil (los clasificadores supervisados superan 0,9 de AUR
 modelos de una clase rinden poco en MIMII-DUE y MIMII-DG, lo que sugiere que podrían no capturar
 todo lo relevante (riesgo R1 de la memoria).
 
-**Alternativas.**
+**Alternativas: resumen.**
 
 | Representación | Descripción | Ventajas | Inconvenientes |
 |---|---|---|---|
@@ -627,7 +762,77 @@ todo lo relevante (riesgo R1 de la memoria).
 | Selección o reducción de variables | Quedarse con las más informativas, o PCA | Menos variables, menos qubits | Hay que validar que no se pierde la señal útil |
 
 La reducción del número de variables será necesaria en cualquier caso antes de pasar a modelos
-cuánticos, que solo admiten unas pocas variables por qubit.
+cuánticos, ya que el número de variables determina el número de qubits o la profundidad del
+circuito necesarios para codificarlas.
+""")
+    st.subheader("Las alternativas en detalle")
+    with st.expander("Espectrograma log-Mel"):
+        st.markdown("""
+**Qué es.** En lugar de resumir cada grabación en 58 números, se conserva la información de cada
+trama: para cada una de las ≈ 300 tramas se calcula la energía en 40 bandas Mel y se pasa a
+logaritmo. El resultado es una matriz de 40 × 300 valores (unos 12.000 números), que puede verse como
+una imagen: el eje horizontal es el tiempo, el vertical la frecuencia y el color la energía. Es el
+paso 2 y 3 del cálculo de los MFCC, sin la compresión final ni el resumen por media y desviación.
+
+**Por qué se usa.** Conserva cómo evoluciona el sonido en el tiempo (por ejemplo, la secuencia
+apertura–golpe–silencio de una válvula), que las características resumidas pierden al promediar. Es
+la entrada de los sistemas de referencia de los retos DCASE (autoencoders que reconstruyen el
+espectrograma y marcan como anómalo lo que reconstruyen mal) y de la mayoría de los mejores
+resultados publicados con MIMII.
+
+**Limitación para OHIKO.** 12.000 valores por grabación no pueden codificarse directamente en un
+circuito cuántico actual. Requeriría reducirlo antes (por ejemplo, con un autoencoder clásico que lo
+comprima a unas decenas de valores), lo que conecta con el objetivo OE1 de la memoria (espacios
+latentes).
+""")
+    with st.expander("Representaciones aprendidas (embeddings)"):
+        st.markdown("""
+**Qué es.** Se pasa el audio (o su espectrograma) por una red neuronal ya entrenada con grandes
+colecciones de sonidos, y se toma la salida de una de sus capas internas: un vector de unos cientos
+de números que resume el contenido del sonido. Ejemplos conocidos son VGGish, PANNs, OpenL3 o BEATs.
+
+**Ventajas.** Esas redes han aprendido a distinguir miles de sonidos distintos, por lo que sus
+vectores suelen captar matices que las medidas diseñadas a mano no recogen. En los retos DCASE
+recientes, varios de los mejores sistemas utilizan este tipo de representación.
+
+**Inconvenientes.** Cada número del vector no tiene un significado físico interpretable; dependen de
+modelos externos, de su licencia y de sus requisitos de cálculo; y siguen siendo demasiadas
+variables para QML sin una reducción adicional. Además, las redes se entrenaron con sonidos
+cotidianos (voz, música, animales), no necesariamente con máquinas.
+""")
+    with st.expander("Selección y reducción de variables"):
+        st.markdown("""
+**Qué es.** Partir de las 58 características actuales (o de cualquiera de las anteriores) y reducir
+su número, de dos formas:
+
+- **Selección:** quedarse con un subconjunto de las columnas originales, por ejemplo las que mejor
+  separan normales de anómalas en el conjunto de entrenamiento (como el AUC individual de la vista
+  general), o eliminar las muy correlacionadas entre sí (las 26 MFCC están parcialmente
+  relacionadas con las 16 bandas). Mantiene la interpretabilidad.
+- **Transformación:** combinar las columnas en unas pocas nuevas, por ejemplo con **PCA** (análisis
+  de componentes principales), que construye combinaciones lineales que conservan la mayor parte de
+  la variabilidad. Las nuevas variables ya no tienen un significado físico directo.
+
+**Relevancia para OHIKO.** Es el paso más inmediato y casi obligatorio antes de los modelos
+cuánticos. La precaución principal es hacer la selección o el PCA **solo con los datos de
+entrenamiento**, para no filtrar información de la prueba, y comprobar que el rendimiento no cae al
+reducir.
+""")
+    with st.expander("Otras opciones"):
+        st.markdown("""
+- **Más características diseñadas a mano:** contraste espectral, coeficientes de croma, modulación
+  de amplitud (envolvente) o características del dominio de vibraciones (análisis de envolvente,
+  frecuencias de defecto). Amplían la descripción manteniendo la interpretabilidad.
+- **Características por trama sin resumir:** conservar series temporales cortas (por ejemplo, el
+  RMS o el centroide de cada trama) para modelos que trabajan con secuencias.
+- **Usar varios micrófonos (MIMII):** combinar canales para reducir el ruido o localizar la fuente.
+  Se descartó inicialmente por simplicidad, como se explica en la página «Como vienen los datos».
+
+**Cómo decidir.** La revisión bibliográfica del proyecto (página «Revision bibliografica») recoge qué
+representaciones han utilizado otros trabajos con estos conjuntos. Una comparación razonable sería
+evaluar los mismos modelos clásicos con las características actuales, con una versión reducida y con
+una representación basada en log-Mel comprimido, y comprobar cuánto rendimiento se gana o se pierde
+en cada caso.
 """)
 
 
@@ -699,8 +904,11 @@ return sr, x - x.mean()               # centrar en cero''', language="python")
     st.markdown("""
 Lee la frecuencia de muestreo (`sr`) y las muestras. Si el WAV tiene varios canales, se queda con
 la columna indicada en `--channel`. Las muestras vienen como enteros de 16 bits; se dividen por el
-máximo posible para que queden entre −1 y 1, y se les resta su media para eliminar cualquier
-desplazamiento constante.
+máximo posible del formato (32.767) para que queden entre −1 y 1. Se usa el máximo del formato y no
+el de cada grabación para no borrar las diferencias de volumen. Después se resta la media, que
+elimina la componente continua (un desplazamiento constante introducido por el equipo) y evita que
+infle el `rms`, altere los cruces por cero o añada energía falsa en 0 Hz. Ver la sección 1 de la
+pestaña «Guía desde cero».
 """)
 
     st.subheader("5. `banco_mel()`: los filtros Mel")
