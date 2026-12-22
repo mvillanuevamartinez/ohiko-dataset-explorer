@@ -306,22 +306,72 @@ en el repositorio. Los cálculos replican los de `extract_audio_features.py`.
 """)
 
     # 1 ------------------------------------------------------------------------
-    st.header("1. Qué es un sonido digital")
+    st.header("1. Qué es un sonido")
     st.markdown("""
-El sonido es una variación de la presión del aire. Un micrófono la convierte en una señal
-eléctrica, y esta se mide a intervalos regulares. Cada medida es una **muestra**: un número que
-indica la presión en ese instante (la **amplitud**). La **frecuencia de muestreo** es el número de
-muestras por segundo; en los tres conjuntos MIMII es de 16.000 (16 kHz), de modo que una grabación
-de 10 s son 160.000 números.
+**El sonido es una onda.** Cuando una máquina funciona, hace vibrar el aire: la presión sube y baja
+muy deprisa alrededor de su valor normal. Esa subida y bajada que se repite es una **onda**, y cada
+ciclo completo (sube, baja y vuelve al punto de partida) es una **oscilación**.
 
-El script convierte esos números a valores entre −1 y 1 y les resta su media, para que la señal
-quede centrada en cero.
+Una onda se describe con dos magnitudes:
 
-Según el teorema de muestreo, con 16 kHz solo pueden representarse frecuencias hasta la mitad,
-8.000 Hz. Por eso todas las características de frecuencia están entre 0 y 8.000 Hz.
+- **Amplitud:** cuánto sube y baja la presión. Indica si el sonido es **fuerte o flojo**.
+- **Frecuencia:** cuántas oscilaciones completa la onda en un segundo. Se mide en **hercios (Hz)** e
+  indica si el sonido es **grave o agudo**. Una onda de 500 Hz oscila 500 veces por segundo (grave);
+  una de 5.000 Hz, 5.000 veces (agudo). Equivalentemente, cada oscilación de una onda de 500 Hz dura
+  1/500 s.
+""")
+    tc = np.linspace(0, 0.004, 800)
+    ondas = pd.concat([
+        pd.DataFrame({"Tiempo (ms)": tc * 1000, "Presión": a * np.sin(2 * np.pi * f * tc), "Onda": n})
+        for f, a, n in [(500, 1.0, "500 Hz, fuerte"), (500, 0.4, "500 Hz, flojo"),
+                        (2000, 1.0, "2.000 Hz, fuerte")]])
+    st.altair_chart(alt.Chart(ondas).mark_line().encode(
+        x="Tiempo (ms):Q", y="Presión:Q", color="Onda:N"
+    ).properties(height=200, title="La amplitud (altura) indica la intensidad; la frecuencia "
+                                   "(oscilaciones por segundo), el tono"))
+
+    st.subheader("Los sonidos reales son muchas ondas sumadas")
+    st.markdown("""
+Una onda de una única frecuencia, llamada **tono puro**, es el sonido más simple que existe (un
+diapasón o un pitido) y casi nunca se da en la realidad. Cuando una válvula funciona, a la vez:
+
+- el motor produce un zumbido grave (por ejemplo, a 100 Hz),
+- la pieza metálica vibra con un tono más agudo (por ejemplo, a 2.000 Hz),
+- el paso del aire genera un siseo formado por muchas frecuencias agudas,
+- y cada golpe de cierre añade otras frecuencias.
+
+Todas esas ondas llegan al aire al mismo tiempo y se **suman**: en cada instante, la presión es la
+suma de todas ellas. El micrófono no las recibe por separado, sino ya sumadas en **una sola onda
+compleja**, que es la que contiene el fichero WAV. Ocurre lo mismo con un acorde de piano: se oye un
+único sonido, pero está formado por varias notas que el oído es capaz de distinguir.
+
+Por eso, cuando se habla de «las frecuencias» de un sonido, se hace referencia a cada una de las
+ondas que lo forman, nombradas por su frecuencia; también se denominan **componentes de
+frecuencia**. Una avería suele modificar algunas de ellas: aparece una nueva, una se intensifica o
+crece el siseo.
+""")
+    tm = np.linspace(0, 0.01, 1000)
+    comps = {"100 Hz (motor)": 0.8 * np.sin(2 * np.pi * 100 * tm),
+             "2.000 Hz (pieza)": 0.4 * np.sin(2 * np.pi * 2000 * tm),
+             "3.100 Hz (siseo)": 0.25 * np.sin(2 * np.pi * 3100 * tm)}
+    comps["Suma (lo que graba el micrófono)"] = sum(comps.values())
+    df_s = pd.concat([pd.DataFrame({"Tiempo (ms)": tm * 1000, "Presión": v, "Onda": k})
+                      for k, v in comps.items()])
+    st.altair_chart(alt.Chart(df_s).mark_line(strokeWidth=1.2).encode(
+        x="Tiempo (ms):Q", y="Presión:Q",
+        row=alt.Row("Onda:N", title=None, sort=list(comps), header=alt.Header(labelAngle=0, labelAlign="left")),
+    ).properties(height=70, width=600, title="Tres componentes y su suma"))
+
+    st.subheader("Cómo se digitaliza: muestras y frecuencia de muestreo")
+    st.markdown("""
+Un ordenador no puede guardar una onda continua. El micrófono mide la presión a intervalos
+regulares, y cada medida es una **muestra**: un número que indica la presión (la amplitud) en ese
+instante. La **frecuencia de muestreo** es el número de muestras por segundo. En los tres conjuntos
+MIMII es de **16.000 muestras por segundo (16 kHz)**, de modo que una grabación de 10 s son
+160.000 números. Cada muestra se guarda con 16 bits de resolución; el script la convierte a un valor
+entre −1 y 1 y resta la media, para que la señal quede centrada en cero.
 """)
     t = np.arange(0, 0.004, 1 / SR_EJ)
-    tc = np.linspace(0, 0.004, 800)
     df_c = pd.DataFrame({"Tiempo (ms)": tc * 1000, "Amplitud": np.sin(2 * np.pi * 1000 * tc)})
     df_m = pd.DataFrame({"Tiempo (ms)": t * 1000, "Amplitud": np.sin(2 * np.pi * 1000 * t)})
     st.altair_chart(
@@ -331,20 +381,84 @@ Según el teorema de muestreo, con 16 kHz solo pueden representarse frecuencias 
         .properties(height=200, title="Un tono de 1.000 Hz durante 4 ms: la línea es el sonido "
                     "continuo y los puntos, las muestras que se guardan (16 por milisegundo)"))
 
+    st.info("**Dos frecuencias distintas.** La **frecuencia** (a secas) es una propiedad del "
+            "sonido: cuántas oscilaciones por segundo hace cada onda que lo forma; en MIMII, entre 0 "
+            "y 8.000 Hz. La **frecuencia de muestreo** es una propiedad de la grabación: cuántas "
+            "medidas por segundo toma el micrófono; en MIMII, 16.000, fija. Ambas se expresan en Hz, "
+            "pero la segunda siempre lleva el complemento «de muestreo».")
+
+    st.subheader("Por qué el límite es 8.000 Hz: el teorema de muestreo")
+    st.markdown("""
+El **teorema de muestreo de Nyquist-Shannon** establece que, para poder reconstruir una onda a
+partir de sus muestras, hacen falta **al menos dos muestras por oscilación** (en la práctica, una en
+la parte alta y otra en la baja). Con 16.000 muestras por segundo, solo pueden representarse ondas
+de hasta **16.000 / 2 = 8.000 oscilaciones por segundo**, es decir, 8.000 Hz. Esta mitad se
+denomina **frecuencia de Nyquist**.
+
+Conviene precisar tres aspectos:
+
+- **No se descartan muestras:** se utilizan las 16.000. Lo limitado es la frecuencia máxima del
+  sonido que puede captarse.
+- **El límite no lo impone el procesado:** es una consecuencia inevitable de medir 16.000 veces por
+  segundo. El script no recorta nada; recibe los datos tal como vienen.
+- **La amplitud no se ve afectada:** la frecuencia de muestreo solo limita lo rápido que puede
+  oscilar una onda, no su intensidad. La precisión de cada medida depende de la resolución (16 bits).
+
+**Qué ocurre por encima de 8.000 Hz: el *aliasing*.** Una onda más rápida que la frecuencia de
+Nyquist no se pierde sin más: sus muestras coinciden con las de una onda más lenta y aparece como
+una frecuencia falsa. Una onda de 10.000 Hz se confundiría con una de 6.000 Hz (16.000 − 10.000). Es
+el mismo efecto que hace que, en un vídeo, las ruedas de un coche parezcan girar despacio o hacia
+atrás: la cámara toma pocas imágenes por segundo para la velocidad de la rueda. Para evitarlo, los
+equipos de grabación aplican un **filtro antialiasing** antes de muestrear, que elimina todo lo que
+supera la frecuencia de Nyquist. Es la práctica estándar, por lo que se asume que los audios de MIMII
+solo contienen frecuencias de 0 a 8.000 Hz.
+
+**Orden real del proceso:**
+
+1. La máquina emite una mezcla de ondas, algunas por encima de 8.000 Hz.
+2. El equipo de grabación filtra lo que supera 8.000 Hz.
+3. Mide 16.000 veces por segundo y guarda el fichero WAV.
+4. El script lee el WAV, que ya solo contiene frecuencias de 0 a 8.000 Hz.
+
+En consecuencia, todas las características de frecuencia toman valores entre 0 y 8.000 Hz, y las 16
+bandas de energía tienen 500 Hz de ancho (16 × 500 = 8.000).
+""")
+    tal = np.linspace(0, 0.002, 2000)
+    ts = np.arange(0, 0.002, 1 / SR_EJ)
+    df_al = pd.concat([
+        pd.DataFrame({"Tiempo (ms)": tal * 1000, "Amplitud": np.sin(2 * np.pi * 10000 * tal),
+                      "Onda": "Real: 10.000 Hz"}),
+        pd.DataFrame({"Tiempo (ms)": tal * 1000, "Amplitud": -np.sin(2 * np.pi * 6000 * tal),
+                      "Onda": "Aparente: 6.000 Hz"})])
+    df_pt = pd.DataFrame({"Tiempo (ms)": ts * 1000, "Amplitud": np.sin(2 * np.pi * 10000 * ts)})
+    st.altair_chart(
+        (alt.Chart(df_al).mark_line(strokeWidth=1.2).encode(
+            x="Tiempo (ms):Q", y="Amplitud:Q",
+            color=alt.Color("Onda:N", scale=alt.Scale(range=["#E45756", "#9AA6B2"])))
+         + alt.Chart(df_pt).mark_point(filled=True, color="black", size=45)
+         .encode(x="Tiempo (ms):Q", y="Amplitud:Q"))
+        .properties(height=220, title="Aliasing: las muestras (puntos) de una onda de 10.000 Hz "
+                    "coinciden con las de una de 6.000 Hz"))
+
     # 2 ------------------------------------------------------------------------
-    st.header("2. Tiempo y frecuencia")
+    st.header("2. Tiempo y frecuencia: el espectro")
     st.markdown("""
 Una señal puede describirse de dos formas equivalentes:
 
-- **En el tiempo:** cómo varía la amplitud instante a instante (la onda).
-- **En la frecuencia:** de qué tonos está compuesta y con cuánta energía cada uno (el
-  **espectro**). Cualquier sonido puede descomponerse en una suma de tonos puros de distintas
-  frecuencias.
+- **En el tiempo:** cómo varía la amplitud instante a instante (la onda sumada que graba el
+  micrófono).
+- **En la frecuencia:** qué componentes de frecuencia la forman y cuánta energía tiene cada una. Esta
+  descripción es el **espectro**.
 
-La herramienta que pasa de una descripción a la otra es la **transformada de Fourier**; la
-**FFT** es la forma rápida de calcularla. El ejemplo suma dos tonos (500 Hz y 2.500 Hz): en el
-tiempo la onda resulta difícil de interpretar, mientras que en el espectro aparecen dos picos
-claros, uno por tono.
+Observando solo la onda sumada es prácticamente imposible saber qué frecuencias contiene. La
+**transformada de Fourier** realiza la separación, igual que el oído distingue las notas de un
+acorde; la **FFT** es el algoritmo rápido para calcularla. En el ejemplo se suman dos tonos (500 Hz
+y 2.500 Hz): en el tiempo la onda resulta difícil de interpretar, mientras que en el espectro
+aparecen dos picos claros, uno por tono.
+
+Como las averías suelen alterar componentes concretos (una frecuencia nueva, una más intensa o más
+siseo), y esos cambios apenas se aprecian en la onda pero sí en el espectro, la mayoría de las 58
+características se calculan sobre el espectro.
 """)
     tt = np.arange(0, 0.02, 1 / SR_EJ)
     suma = np.sin(2 * np.pi * 500 * tt) + 0.5 * np.sin(2 * np.pi * 2500 * tt)
