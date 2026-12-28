@@ -626,7 +626,179 @@ resúmenes.
     m3.metric("rms_tramas_max_media", f"{f0['rms_tramas_max_media']:.2f}")
 
     # 4 ------------------------------------------------------------------------
-    st.header("4. Las características, una a una")
+    st.header("4. De la grabación a las características, paso a paso")
+    st.markdown("""
+Este apartado reúne en orden todo el recorrido que sigue el script con cada grabación, desde el
+fichero .wav hasta la fila de 58 números. Sirve como mapa para situar cada característica.
+
+| Paso | Qué entra | Qué se hace | Qué sale |
+|---|---|---|---|
+| 0. Grabación | Fichero .wav | Se leen las muestras del canal 0 y se escalan entre −1 y 1 | 160.000 números (16.000 por segundo × 10 s) |
+| 1. Tramas | 160.000 números | Se cortan trozos de 1.024 muestras (64 ms) que avanzan de 512 en 512 | 311 tramas de 1.024 números |
+| 2. FFT | Cada trama | Se compara la trama con ondas puras de cada frecuencia | 311 espectros de 513 números (el espectrograma) |
+| 3a. Espectro medio | Los 311 espectros | Media frecuencia a frecuencia | 1 espectro de 513 números |
+| 3b. Cálculo por trama | Cada trama o cada espectro | Una medida por trama, que después se resume | Media, desviación o máximo de esa medida |
+| 4. Fila de la tabla | Todo lo anterior | Se reúnen las medidas | 58 características |
+
+Siete de las nueve características de forma de onda no necesitan los pasos 1 y 2: se calculan
+directamente sobre los 160.000 números. Las otras dos usan las tramas, pero no la FFT.
+""")
+
+    st.subheader("Paso 0 · La grabación es una lista de números")
+    st.markdown("""
+Un fichero .wav se puede escuchar, pero internamente es una **lista de números**: las muestras que
+tomó la grabadora al digitalizar el sonido, cada una con la amplitud de la onda en ese instante.
+Al reproducirlo, el ordenador envía esos números al altavoz al mismo ritmo con que se grabaron.
+
+- **Número de muestras = frecuencia de muestreo × duración.** En MIMII: 16.000 × 10 = 160.000.
+- La frecuencia de muestreo la fija quien graba el dataset. En los datasets públicos que utiliza
+  OHIKO ya viene dada; el teorema de muestreo marca entonces el techo de 8.000 Hz.
+- En MIMII cada fichero tiene 8 canales (uno por micrófono); el script usa el canal 0.
+""")
+
+    st.subheader("Paso 1 · Cortar en tramas: el equilibrio entre tiempo y frecuencia")
+    st.markdown("""
+La señal se corta **en el tiempo**, no en frecuencias: primero las tramas y después la FFT de cada
+una. El tamaño de la trama se fija en número de muestras (en ms equivale a muestras / 16.000) y
+suele ser una potencia de 2, porque la FFT es más rápida con esos tamaños.
+
+El tamaño decide un equilibrio que no se puede evitar:
+
+- **Detalle en el tiempo.** Una trama corta permite saber *cuándo* ocurre cada suceso. En una trama
+  larga, varios golpes quedan mezclados en un solo resultado.
+- **Detalle en frecuencia.** La FFT reparte el rango de 0 a 8.000 Hz en **cajones** de igual
+  anchura (16.000 / N Hz) y da la energía de cada cajón. Dos tonos que caen en el mismo cajón, o en
+  cajones contiguos, aparecen como un solo pico. Con tramas largas los cajones son estrechos.
+
+La razón de fondo es que, para distinguir dos frecuencias muy próximas, hay que observar la señal
+el tiempo suficiente para que se desfasen: 1.790 y 1.800 Hz difieren en 10 oscilaciones por
+segundo y requieren observar del orden de una décima de segundo o más.
+
+| Trama (N) | Duración | Anchura del cajón | Nº de cajones | 1.750 y 1.800 Hz | 1.790 y 1.800 Hz |
+|---|---|---|---|---|---|
+| 256 | 16 ms | 62,5 Hz | 129 | Un solo pico | Un solo pico |
+| **1.024 (script)** | **64 ms** | **15,6 Hz** | **513** | **Dos picos** | Un solo pico |
+| 4.096 | 256 ms | 3,9 Hz | 2.049 | Dos picos | Dos picos |
+
+Regla práctica: para ver dos picos, los tonos deben estar separados por al menos unos dos cajones.
+Se eligieron 1.024 muestras (64 ms) con salto de 512 porque es el valor de los sistemas de
+referencia de DCASE y de los trabajos sobre MIMII-DUE, y porque es un punto intermedio adecuado
+para golpes de válvula. El solapamiento a la mitad evita que un suceso que cae en el corte entre
+dos tramas se pierda.
+""")
+    n_sel = st.radio("Tamaño de trama (N)", [256, 1024, 4096], index=1, horizontal=True,
+                     key="n_cajones")
+    sep = st.radio("Tonos", ["1.750 y 1.800 Hz", "1.790 y 1.800 Hz"], horizontal=True,
+                   key="tonos_cajones")
+    f_b = 1750.0 if sep.startswith("1.750") else 1790.0
+    t_c = np.arange(int(1.0 * SR_EJ)) / SR_EJ
+    x_c = np.sin(2 * np.pi * f_b * t_c) + np.sin(2 * np.pi * 1800.0 * t_c)
+    tr_c = np.lib.stride_tricks.sliding_window_view(x_c, n_sel)[::n_sel // 2]
+    ps_c = (np.abs(np.fft.rfft(tr_c * np.hanning(n_sel), axis=1)) ** 2).mean(axis=0)
+    fr_c = np.fft.rfftfreq(n_sel, 1 / SR_EJ)
+    m_c = (fr_c >= 1500) & (fr_c <= 2100)
+    st.altair_chart(
+        alt.Chart(pd.DataFrame({"Frecuencia (Hz)": fr_c[m_c], "Energía (relativa)": ps_c[m_c] / ps_c.max()}))
+        .mark_line(point=True, color="#4C78A8")
+        .encode(x=alt.X("Frecuencia (Hz):Q", scale=alt.Scale(domain=[1500, 2100])),
+                y="Energía (relativa):Q")
+        .properties(height=220, title=f"Espectro de dos tonos ({sep}) con tramas de {n_sel} muestras: "
+                                      f"cada punto es un cajón de {SR_EJ / n_sel:.1f} Hz"))
+
+    st.subheader("Paso 2 · Qué hace la FFT con cada trama")
+    st.markdown("""
+La FFT compara la trama con **ondas puras** de cada frecuencia de cajón: 0, 15,6, 31,2… hasta
+8.000 Hz (513 ondas para N = 1.024). Cada comparación consiste en **multiplicar número a número y
+sumar**:
+
+- Si la trama contiene esa frecuencia, sube y baja al compás de la onda pura: los productos son
+  casi todos positivos y la suma es grande.
+- Si no la contiene, unas veces coincide en signo y otras no: los productos se compensan y la suma
+  es casi cero.
+
+Ejemplo mínimo con 4 muestras y la onda pura `1, −1, 1, −1`:
+
+| Trama | Productos | Suma | Lectura |
+|---|---|---|---|
+| `2, −2, 2, −2` | `2, 2, 2, 2` | 8 | Contiene esa frecuencia |
+| `2, 2, −2, −2` | `2, −2, −2, 2` | 0 | No la contiene |
+
+Se usan dos ondas por frecuencia (seno y coseno) para no perder una componente desplazada en el
+tiempo. La FFT **no se queda con la onda más parecida, sino con el resultado de todas las
+comparaciones**: 513 números por trama. Esa secuencia es el **espectro** de la trama, es decir,
+cuánta energía aporta cada frecuencia. Se guardan todas porque un sonido real es la suma de muchas
+componentes. La «F» de FFT (*fast*) indica solo que existe un procedimiento rápido para hacer todas
+las comparaciones a la vez. Antes de la FFT, cada trama se multiplica por una **ventana de Hann**
+que suaviza sus bordes.
+
+**Resumen:** la FFT compara cada trama de N muestras con ondas puras separadas 16.000/N Hz (de 0 a
+8.000 Hz) multiplicando y sumando, y guarda el resultado de cada comparación: N/2 + 1 valores que
+forman el espectro.
+""")
+
+    st.subheader("Paso 3 · La tabla de espectros (espectrograma) y sus dos usos")
+    st.markdown("""
+Al aplicar la FFT a las 311 tramas se obtiene una tabla de **311 filas (tramas) × 513 columnas
+(frecuencias)**, llamada **espectrograma**: cada fila es el espectro de un trozo de 64 ms. El
+gráfico muestra el espectrograma de la señal de ejemplo (2 s, por eso tiene menos tramas): el
+tiempo en horizontal, la frecuencia en vertical y el color indica la energía. Las columnas
+verticales claras son los golpes de la válvula.
+""")
+    _, _, tr_e, esp_e = espectro_medio(x0)
+    grupos = 8  # 8 cajones de 15,6 Hz = franjas de 125 Hz para el dibujo
+    n_fr = (esp_e.shape[1] - 1) // grupos
+    esp_g = esp_e[:, : n_fr * grupos].reshape(esp_e.shape[0], n_fr, grupos).mean(axis=2)
+    db_g = 10 * np.log10(esp_g / esp_g.max() + 1e-12)
+    ti, fi = np.meshgrid(np.arange(esp_g.shape[0]) * HOP_EJ / SR_EJ, np.arange(n_fr) * grupos * SR_EJ / N_FFT_EJ,
+                         indexing="ij")
+    st.altair_chart(
+        alt.Chart(pd.DataFrame({"Tiempo (s)": ti.ravel().round(3), "Frecuencia (Hz)": fi.ravel(),
+                                "Energía (dB)": np.clip(db_g.ravel(), -60, 0)}))
+        .mark_rect()
+        .encode(x=alt.X("Tiempo (s):O", axis=alt.Axis(labels=False, ticks=False)),
+                y=alt.Y("Frecuencia (Hz):O", sort="descending", axis=alt.Axis(labels=False, ticks=False)),
+                color=alt.Color("Energía (dB):Q", scale=alt.Scale(scheme="viridis")))
+        .properties(height=260, title="Espectrograma de la señal de ejemplo (0 a 8.000 Hz, de abajo arriba)"))
+    st.markdown("""
+A partir de esta tabla las características se obtienen de dos formas:
+
+**a) Espectro medio: media por columnas.** Se promedia cada columna (cada frecuencia) a lo largo de
+las 311 tramas. No se hace la media de todos los valores, que daría un único número, sino una
+media por frecuencia: queda **una fila de 513 números** que describe cómo suena la grabación en
+conjunto. De esa fila salen `centroide_hz`, `ancho_banda_hz`, `rolloff85_hz`, `planitud`,
+`entropia_espectral`, `frecuencia_dominante_hz` y las 16 bandas.
+
+**b) Cálculo por trama y resumen.** Se calcula una medida en cada fila por separado (por ejemplo,
+el MFCC 1 a partir de los 513 números de esa trama), lo que da 311 valores, y se resumen con la
+**media** (cuánto vale habitualmente) y la **desviación típica** (cuánto varía entre tramas). El
+flujo espectral compara cada fila con la siguiente y promedia esos cambios.
+
+La forma a) describe el sonido **en general**; la b) conserva información sobre **cómo cambia en el
+tiempo**: una máquina sana puede sonar estable y una averiada de forma irregular, diferencia que la
+media general ocultaría.
+
+En los gráficos de espectro de esta guía se dibuja el espectro medio escalado a su máximo (0 dB =
+frecuencia con más energía) para comparar formas entre señales de distinto volumen. Las
+características se calculan sin esa escala; las bandas se expresan como proporción de la energía
+total.
+""")
+
+    st.subheader("Paso 4 · De dónde sale cada característica")
+    st.markdown("""
+| Familia | Nº | Ruta | Sobre qué se calcula |
+|---|---|---|---|
+| Forma de onda (señal completa) | 7 | Sin tramas ni FFT | Los 160.000 números (`rms`, `rms_db`, `pico`, `factor_cresta`, `asimetria`, `curtosis`, `cruces_por_cero`) |
+| Forma de onda (intensidad por trama) | 2 | Tramas, sin FFT → resumen | RMS de cada trama → `rms_tramas_cv`, `rms_tramas_max_media` |
+| Forma del espectro | 6 | Tramas → FFT → **espectro medio** (a) | Fila de 513 números |
+| Flujo espectral | 1 | Tramas → FFT → **por trama** (b) | Cambio entre espectros consecutivos |
+| Bandas | 16 | Tramas → FFT → **espectro medio** (a) | Energía relativa en franjas de 500 Hz |
+| MFCC | 26 | Tramas → FFT → filtros Mel → log → DCT → **por trama** (b) | 13 coeficientes × (media, desviación) |
+
+Total: 7 + 2 + 6 + 1 + 16 + 26 = **58 características**, una fila por grabación.
+""")
+
+    # 5 ------------------------------------------------------------------------
+    st.header("5. Las características, una a una")
     st.markdown("""
 El selector permite comparar la señal de ejemplo normal con una versión modificada que imita un
 tipo de cambio. Las gráficas y la tabla muestran cómo responde cada característica. Los cambios
@@ -732,7 +904,7 @@ columnas.
     ).properties(height=240, title="Media de los 13 MFCC"))
 
     # 5 ------------------------------------------------------------------------
-    st.header("5. Cómo se eligieron y qué alternativas hay")
+    st.header("6. Cómo se eligieron y qué alternativas hay")
     st.markdown("""
 **Criterios.** El conjunto de 58 características se diseñó con cuatro criterios:
 
